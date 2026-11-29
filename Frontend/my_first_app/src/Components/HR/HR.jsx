@@ -1,20 +1,174 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import "./HR.css";
 import { apiRequest } from "../../Services/api";
 
-const TABS = [
-  { label: "Overview", to: "/hr", end: true },
-  { label: "Contracts", to: "/hr/contracts" },
-  { label: "Documents", to: "/hr/documents" },
-  { label: "History", to: "/hr/history" },
-  { label: "Skills", to: "/hr/skills" },
-  { label: "Attendance", to: "/hr/attendance" },
+const getTabs = (employeeId) => {
+  const base = `/hr/${encodeURIComponent(employeeId)}`;
+  return [
+    { label: "Overview", to: base, end: true },
+    { label: "Contracts", to: `${base}/contracts` },
+    { label: "Documents", to: `${base}/documents` },
+    { label: "History", to: `${base}/history` },
+    { label: "Skills", to: `${base}/skills` },
+    { label: "Attendance", to: `${base}/attendance` },
+  ];
+};
+
+const EMPLOYMENT_STATUSES = [
+  { value: "active", label: "Active" },
+  { value: "on_leave", label: "On Leave" },
+  { value: "suspended", label: "Suspended" },
+  { value: "terminated", label: "Terminated" },
 ];
 
+const EMPLOYMENT_TYPES = [
+  { value: "full_time", label: "Full Time" },
+  { value: "part_time", label: "Part Time" },
+  { value: "contract", label: "Contract" },
+  { value: "intern", label: "Intern" },
+];
+
+const ROLE_OPTIONS = [
+  { value: "1", label: "Admin" },
+  { value: "2", label: "HR Manager" },
+  { value: "3", label: "Accountant" },
+  { value: "4", label: "Sales Representative" },
+  { value: "5", label: "Regular Staff" },
+  { value: "6", label: "Project Manager" },
+  { value: "7", label: "Inventory Specialist" },
+];
+
+const EMPTY_DETAILS = {
+  first_name: "",
+  last_name: "",
+  role: "",
+  role_id: "",
+  phone: "",
+  work_email: "",
+  address: "",
+  employment_status: "",
+  employment_type: "",
+  department_id: "",
+  manager_id: "",
+  position_id: "",
+  schedule_id: "",
+  branch_id: "",
+  department: "",
+  manager: "",
+  position: "",
+  schedule: "",
+  branch: "",
+  employee_code: "",
+};
+
+function displayName(first, last, fallback = "") {
+  return `${first || ""} ${last || ""}`.trim() || fallback;
+}
+
+function listFrom(payload) {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  return payload.results || payload.employees || payload.contracts || [];
+}
+
+function idValue(value) {
+  return value == null ? "" : String(value);
+}
+
+function mapEmployee(emp, fallbackUser = {}) {
+  const roleId = emp.role_id ?? fallbackUser.role ?? "";
+  const roleName =
+    emp.role__role_name ||
+    emp.role_name ||
+    fallbackUser.role_name ||
+    ROLE_OPTIONS.find((option) => option.value === idValue(roleId))?.label ||
+    "";
+
+  return {
+    first_name: emp.first_name || "",
+    last_name: emp.last_name || "",
+    role: roleName,
+    role_id: idValue(roleId),
+    phone: emp.phone || "",
+    work_email: emp.work_email || emp.email || "",
+    address: emp.address || "",
+    employment_status: emp.employment_status || "",
+    employment_type: emp.employment_type || "",
+    department_id: idValue(emp.department_id),
+    manager_id: idValue(emp.manager_id),
+    position_id: idValue(emp.position_id),
+    schedule_id: idValue(emp.schedule_id),
+    branch_id: idValue(emp.branch_id),
+    department: emp.department_name || emp.department__department_name || "",
+    manager:
+      emp.manager_name ||
+      displayName(emp.manager__first_name, emp.manager__last_name),
+    position: emp.position_title || emp.position__title || "",
+    schedule: emp.schedule_name || emp.schedule__name || "",
+    branch: emp.branch_name || emp.branch__branch_name || "",
+    employee_code: emp.employee_code || emp.code || "",
+  };
+}
+
+async function loadEmployeeDirectory() {
+  const employees = [];
+  let page = 1;
+  let hasNextPage = true;
+
+  while (hasNextPage) {
+    const response = await apiRequest(
+      `/auth/employee/?page_size=100&page=${page}`
+    );
+    employees.push(...listFrom(response));
+    hasNextPage = Boolean(response.next);
+    page += 1;
+  }
+
+  return employees;
+}
+
+function optionsFromRows(rows, idKey, labelForRow) {
+  const options = new Map();
+
+  rows.forEach((row) => {
+    const value = idValue(row[idKey]);
+    const label = labelForRow(row);
+    if (value && label) options.set(value, { value, label });
+  });
+
+  return Array.from(options.values()).sort((a, b) =>
+    a.label.localeCompare(b.label)
+  );
+}
+
+function includeCurrentOption(options, value, label) {
+  if (!value || options.some((option) => option.value === value)) {
+    return options;
+  }
+
+  return [...options, { value, label: label || `ID ${value}` }];
+}
+
+function SelectField({ label, value, options, onChange }) {
+  return (
+    <label className="hr-modal-field">
+      <span>{label}</span>
+      <select value={value} onChange={onChange}>
+        <option value="">—</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export default function HR() {
-  const navigate = useNavigate();
   const location = useLocation();
+  const { employeeId } = useParams();
 
   const pageRef = useRef(null);
   const searchRef = useRef(null);
@@ -23,21 +177,18 @@ export default function HR() {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const [profile, setProfile] = useState({
-    name: "Loading...",
-    title: "Loading...",
-    department: "Loading...",
-    location: "Loading...",
-    employeeId: "Loading...",
-  });
+  const [details, setDetails] = useState(null);
 
-  const [draft, setDraft] = useState({
-    name: "",
-    title: "",
-    department: "",
-    location: "",
-    employeeId: "",
+  const [draft, setDraft] = useState(EMPTY_DETAILS);
+  const [roleOptions, setRoleOptions] = useState(ROLE_OPTIONS);
+  const [relatedOptions, setRelatedOptions] = useState({
+    departments: [],
+    managers: [],
+    positions: [],
+    schedules: [],
+    branches: [],
   });
+  const [referenceDataError, setReferenceDataError] = useState("");
 
   const [user, setUser] = useState(null);
   const [hasRunningContract, setHasRunningContract] = useState(false);
@@ -49,45 +200,107 @@ export default function HR() {
       try {
         setLoading(true);
 
-        const [profileRes, contractsRes] = await Promise.allSettled([
-          apiRequest("/auth/me/"),
+        const profileRes = await apiRequest("/auth/me/");
+        const u = profileRes.user || profileRes.employee || profileRes;
+        setUser(u);
+
+        const empId = employeeId || (u.employee_id ?? u.id);
+        const [
+          employeeRes,
+          contractsRes,
+          directoryRes,
+          schedulesRes,
+        ] = await Promise.allSettled([
+          empId
+            ? apiRequest(`/auth/employee/?employee_id=${encodeURIComponent(empId)}&page_size=1`)
+            : Promise.resolve(null),
           apiRequest("/hr/contracts/"),
+          loadEmployeeDirectory(),
+          apiRequest("/hr/work-schedules/?page_size=100"),
         ]);
 
-        if (profileRes.status === "fulfilled" && profileRes.value) {
-          const res = profileRes.value;
-          const u = res.user || res.employee || res;
-
-          setUser(u);
-
-          const fullName = `${u.first_name || ""} ${u.last_name || ""}`.trim() || u.username || "Employee";
-
-          const mappedProfile = {
-            name: fullName,
-            title: u.role_name || u.position_title || "HR Manager",
-            department: u.department_name || (u.role_name?.includes("HR") ? "Human Resources" : "Administration"),
-            location: u.branch_name || "",
-            employeeId: u.code || (u.id ? `EMP-${u.id}` : "EMP-0000"),
-          };
-
-          setProfile(mappedProfile);
-          setDraft(mappedProfile);
+        const employeeList =
+          employeeRes.status === "fulfilled" ? listFrom(employeeRes.value) : [];
+        const employee = employeeList[0];
+        const isCurrentUser = String(empId) === String(u.employee_id ?? u.id);
+        if (!employee && !isCurrentUser) {
+          throw new Error(`Employee ${empId} was not found.`);
         }
+        const mappedEmployee = employee
+          ? mapEmployee(employee, u)
+          : mapEmployee(u, u);
+
+        setDetails({ ...EMPTY_DETAILS, ...mappedEmployee });
+        setRoleOptions(
+          includeCurrentOption(
+            ROLE_OPTIONS,
+            mappedEmployee.role_id,
+            mappedEmployee.role
+          )
+        );
+
+        const directory =
+          directoryRes.status === "fulfilled"
+            ? directoryRes.value
+            : employeeList;
+        const schedules =
+          schedulesRes.status === "fulfilled"
+            ? listFrom(schedulesRes.value)
+            : [];
+        const managerName = (item) =>
+          displayName(item.first_name, item.last_name, item.employee_code || "");
+        setRelatedOptions({
+          departments: includeCurrentOption(
+            optionsFromRows(directory, "department_id", (item) =>
+              item.department_name || item.department__department_name
+            ),
+            mappedEmployee.department_id,
+            mappedEmployee.department
+          ),
+          managers: includeCurrentOption(
+            optionsFromRows(directory, "employee_id", managerName),
+            mappedEmployee.manager_id,
+            mappedEmployee.manager
+          ),
+          positions: includeCurrentOption(
+            optionsFromRows(directory, "position_id", (item) =>
+              item.position_title || item.position__title
+            ),
+            mappedEmployee.position_id,
+            mappedEmployee.position
+          ),
+          schedules: includeCurrentOption(
+            optionsFromRows(schedules, "schedule_id", (item) => item.name),
+            mappedEmployee.schedule_id,
+            mappedEmployee.schedule
+          ),
+          branches: includeCurrentOption(
+            optionsFromRows(directory, "branch_id", (item) =>
+              item.branch_name || item.branch__branch_name
+            ),
+            mappedEmployee.branch_id,
+            mappedEmployee.branch
+          ),
+        });
+
+        const referenceErrors = [];
+        if (directoryRes.status === "rejected") {
+          referenceErrors.push("employee reference data");
+        }
+        if (schedulesRes.status === "rejected") {
+          referenceErrors.push("work schedules");
+        }
+        setReferenceDataError(
+          referenceErrors.length
+            ? `Could not load ${referenceErrors.join(" and ")}.`
+            : ""
+        );
 
         if (contractsRes.status === "fulfilled") {
-          const contractsData = contractsRes.value;
-          const list = Array.isArray(contractsData)
-            ? contractsData
-            : contractsData.results || contractsData.contracts || [];
-
-          const currentUser =
-            profileRes.status === "fulfilled"
-              ? profileRes.value?.user || profileRes.value?.employee || profileRes.value
-              : null;
-          const empId = currentUser?.employee_id ?? currentUser?.id;
+          const list = listFrom(contractsRes.value);
 
           const empContracts = empId
-            ? list.filter((item) => item.employee_id === empId)
+            ? list.filter((item) => String(item.employee_id) === String(empId))
             : list;
 
           const isRunning = empContracts.some((item) => {
@@ -98,13 +311,38 @@ export default function HR() {
         }
       } catch (err) {
         console.error("Failed to load employee details:", err);
+        setDetails(null);
       } finally {
         setLoading(false);
       }
     }
 
     loadEmployeeData();
-  }, []);
+  }, [employeeId]);
+
+  const profile = useMemo(() => {
+    if (!details) {
+      return {
+        name: "Loading...",
+        title: "Loading...",
+        department: "Loading...",
+        location: "Loading...",
+        employeeId: "Loading...",
+      };
+    }
+
+    return {
+      name: displayName(details.first_name, details.last_name, "Employee"),
+      title: details.role || "",
+      department: details.department || "",
+      location: details.branch || "",
+      employeeId: details.employee_code || "",
+    };
+  }, [details]);
+
+  const updateDraft = (field, value) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+  };
 
   const matches = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -117,12 +355,20 @@ export default function HR() {
       profile.department,
       profile.location,
       profile.employeeId,
+      details?.phone,
+      details?.work_email,
+      details?.address,
+      details?.manager,
+      details?.position,
+      details?.schedule,
+      details?.employment_status,
+      details?.employment_type,
     ]
       .filter(Boolean)
       .join(" ")
       .toLowerCase()
       .includes(term);
-  }, [profile, query]);
+  }, [profile, details, query]);
 
   useEffect(() => {
     pageRef.current?.scrollTo(0, 0);
@@ -141,7 +387,7 @@ export default function HR() {
   }, []);
 
   const openEditor = () => {
-    setDraft(profile);
+    setDraft(details || EMPTY_DETAILS);
     setFormError("");
     setEditing(true);
   };
@@ -149,8 +395,18 @@ export default function HR() {
   const saveProfile = async (event) => {
     event.preventDefault();
 
-    if (!draft.name.trim()) {
-      setFormError("Name is required.");
+    if (!draft.first_name.trim() || !draft.last_name.trim()) {
+      setFormError("First name and last name are required.");
+      return;
+    }
+
+    if (!draft.role_id) {
+      setFormError("Role is required.");
+      return;
+    }
+
+    if (!details?.employee_code) {
+      setFormError("Employee code is missing, so this profile cannot be saved.");
       return;
     }
 
@@ -158,28 +414,67 @@ export default function HR() {
       setIsSaving(true);
       setFormError("");
 
-      const nameParts = draft.name.trim().split(" ");
-      const firstName = nameParts[0] || "";
-      const lastName = nameParts.slice(1).join(" ") || "";
+      const next = {
+        ...details,
+        first_name: draft.first_name.trim(),
+        last_name: draft.last_name.trim(),
+        role_id: draft.role_id,
+        role:
+          roleOptions.find((option) => option.value === draft.role_id)?.label ||
+          details.role,
+        phone: draft.phone.trim(),
+        work_email: draft.work_email.trim(),
+        address: draft.address.trim(),
+        employment_status: draft.employment_status,
+        employment_type: draft.employment_type,
+        department_id: draft.department_id,
+        manager_id: draft.manager_id,
+        position_id: draft.position_id,
+        schedule_id: draft.schedule_id,
+        branch_id: draft.branch_id,
+        department:
+          relatedOptions.departments.find(
+            (option) => option.value === draft.department_id
+          )?.label || "",
+        manager:
+          relatedOptions.managers.find(
+            (option) => option.value === draft.manager_id
+          )?.label || "",
+        position:
+          relatedOptions.positions.find(
+            (option) => option.value === draft.position_id
+          )?.label || "",
+        schedule:
+          relatedOptions.schedules.find(
+            (option) => option.value === draft.schedule_id
+          )?.label || "",
+        branch:
+          relatedOptions.branches.find(
+            (option) => option.value === draft.branch_id
+          )?.label || "",
+      };
 
-      await apiRequest("/admin/employee/", {
+      await apiRequest("/auth/employee/", {
         method: "PATCH",
         body: JSON.stringify({
-          employee_code: profile.employeeId,
-          first_name: firstName,
-          last_name: lastName,
+          employee_code: details.employee_code,
+          first_name: next.first_name,
+          last_name: next.last_name,
+          role: Number(next.role_id),
+          phone: next.phone,
+          work_email: next.work_email,
+          address: next.address,
+          employment_status: next.employment_status,
+          employment_type: next.employment_type,
+          department_id: next.department_id ? Number(next.department_id) : null,
+          manager_id: next.manager_id ? Number(next.manager_id) : null,
+          position_id: next.position_id ? Number(next.position_id) : null,
+          schedule_id: next.schedule_id ? Number(next.schedule_id) : null,
+          branch_id: next.branch_id ? Number(next.branch_id) : null,
         }),
       });
 
-      setProfile({
-        ...profile,
-        name: draft.name.trim(),
-        title: draft.title.trim() || profile.title,
-        department: draft.department.trim() || profile.department,
-        location: draft.location.trim() || profile.location,
-        employeeId: draft.employeeId.trim() || profile.employeeId,
-      });
-
+      setDetails(next);
       setEditing(false);
     } catch (err) {
       console.error("Error saving profile:", err);
@@ -191,22 +486,33 @@ export default function HR() {
 
   return (
     <div className="hr-page" ref={pageRef}>
-      <div className="hr-search-row">
-        <label className="hr-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.2-3.2" />
-          </svg>
+     
+<div className="hr-search-row">
+  <label className="hr-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.2-3.2" />
+    </svg>
 
-          <input
-            ref={searchRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search employee records"
-            aria-label="Search employee records"
-          />
-        </label>
-      </div>
+    <input
+      ref={searchRef}
+      type="search"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      placeholder="Search employee records..."
+      aria-label="Search employee records"
+    />
+  </label>
+
+  <NavLink to="/hr" className="hr-back-to-directory">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+    Back to Employees
+  </NavLink>
+</div>
+
+      
 
       {matches ? (
         <>
@@ -269,17 +575,6 @@ export default function HR() {
             <div className="hr-profile-actions">
               <button
                 type="button"
-                className="hr-btn hr-btn-ghost"
-                disabled={loading}
-              >
-                More actions
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
                 className="hr-btn hr-btn-primary"
                 onClick={openEditor}
                 disabled={loading}
@@ -290,7 +585,7 @@ export default function HR() {
           </header>
 
           <nav className="hr-tabs" aria-label="Employee records">
-            {TABS.map((tab) => (
+            {getTabs(employeeId).map((tab) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
@@ -343,65 +638,156 @@ export default function HR() {
 
             <div className="hr-modal-grid">
               <label className="hr-modal-field">
-                <span>Name <span className="hr-required">*</span></span>
+                <span>First name <span className="hr-required">*</span></span>
                 <input
                   type="text"
-                  value={draft.name}
+                  value={draft.first_name}
                   onChange={(event) =>
-                    setDraft({ ...draft, name: event.target.value })
+                    setDraft({ ...draft, first_name: event.target.value })
                   }
-                  placeholder="Enter employee name"
+                  placeholder="Enter first name"
                 />
               </label>
 
               <label className="hr-modal-field">
-                <span>Title</span>
+                <span>Last name <span className="hr-required">*</span></span>
                 <input
                   type="text"
-                  value={draft.title}
+                  value={draft.last_name}
                   onChange={(event) =>
-                    setDraft({ ...draft, title: event.target.value })
+                    setDraft({ ...draft, last_name: event.target.value })
                   }
-                  placeholder="Enter job title"
+                  placeholder="Enter last name"
                 />
               </label>
 
-              <label className="hr-modal-field">
-                <span>Department</span>
-                <input
-                  type="text"
-                  value={draft.department}
-                  onChange={(event) =>
-                    setDraft({ ...draft, department: event.target.value })
-                  }
-                  placeholder="Enter department"
-                />
-              </label>
+              <SelectField
+                label="Role"
+                value={draft.role_id}
+                options={roleOptions}
+                onChange={(event) => updateDraft("role_id", event.target.value)}
+              />
 
               <label className="hr-modal-field">
-                <span>Location</span>
+                <span>Phone</span>
                 <input
                   type="text"
-                  value={draft.location}
+                  value={draft.phone}
                   onChange={(event) =>
-                    setDraft({ ...draft, location: event.target.value })
+                    setDraft({ ...draft, phone: event.target.value })
                   }
-                  placeholder="Enter location"
+                  placeholder="Enter phone"
                 />
               </label>
 
               <label className="hr-modal-field hr-modal-field-full">
-                <span>Employee ID</span>
+                <span>Work email</span>
                 <input
-                  type="text"
-                  value={draft.employeeId}
+                  type="email"
+                  value={draft.work_email}
                   onChange={(event) =>
-                    setDraft({ ...draft, employeeId: event.target.value })
+                    setDraft({ ...draft, work_email: event.target.value })
                   }
-                  placeholder="Enter employee ID"
+                  placeholder="Enter work email"
                 />
               </label>
+
+              <label className="hr-modal-field hr-modal-field-full">
+                <span>Address</span>
+                <textarea
+                  value={draft.address}
+                  onChange={(event) =>
+                    setDraft({ ...draft, address: event.target.value })
+                  }
+                  placeholder="Enter address"
+                  rows={3}
+                />
+              </label>
+
+              <label className="hr-modal-field">
+                <span>Employment status</span>
+                <select
+                  value={draft.employment_status}
+                  onChange={(event) =>
+                    setDraft({ ...draft, employment_status: event.target.value })
+                  }
+                >
+                  <option value="">—</option>
+                  {EMPLOYMENT_STATUSES.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="hr-modal-field">
+                <span>Employment type</span>
+                <select
+                  value={draft.employment_type}
+                  onChange={(event) =>
+                    setDraft({ ...draft, employment_type: event.target.value })
+                  }
+                >
+                  <option value="">—</option>
+                  {EMPLOYMENT_TYPES.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <SelectField
+                label="Department"
+                value={draft.department_id}
+                options={relatedOptions.departments}
+                onChange={(event) =>
+                  updateDraft("department_id", event.target.value)
+                }
+              />
+
+              <SelectField
+                label="Manager"
+                value={draft.manager_id}
+                options={relatedOptions.managers}
+                onChange={(event) =>
+                  updateDraft("manager_id", event.target.value)
+                }
+              />
+
+              <SelectField
+                label="Position"
+                value={draft.position_id}
+                options={relatedOptions.positions}
+                onChange={(event) =>
+                  updateDraft("position_id", event.target.value)
+                }
+              />
+
+              <SelectField
+                label="Schedule"
+                value={draft.schedule_id}
+                options={relatedOptions.schedules}
+                onChange={(event) =>
+                  updateDraft("schedule_id", event.target.value)
+                }
+              />
+
+              <SelectField
+                label="Branch"
+                value={draft.branch_id}
+                options={relatedOptions.branches}
+                onChange={(event) =>
+                  updateDraft("branch_id", event.target.value)
+                }
+              />
+
             </div>
+
+            {referenceDataError && (
+              <p className="hr-form-warning">{referenceDataError}</p>
+            )}
 
             {formError && (
               <p className="hr-form-error">{formError}</p>

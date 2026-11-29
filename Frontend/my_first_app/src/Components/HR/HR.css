@@ -31,79 +31,12 @@
 }
 
 .hr-page button,
-.hr-page input {
+.hr-page input,
+.hr-page select,
+.hr-page textarea {
   font-family: inherit;
 }
 
-/* =========================
-   SEARCH BAR
-========================= */
-
-.hr-search-row {
-  display: flex;
-  align-items: center;
-
-  width: 100%;
-  min-height: 48px;
-
-  padding: 0 0 17px;
-
-  border-bottom: 1px solid var(--hr-line);
-}
-
-.hr-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  width: 310px;
-  height: 42px;
-
-  padding: 0 13px;
-
-  border: 1px solid var(--hr-line);
-  border-radius: 12px;
-
-  background: var(--hr-card);
-  color: var(--hr-faint);
-
-  transition: border-color 0.2s ease,
-              box-shadow 0.2s ease;
-}
-
-.hr-search:focus-within {
-  border-color: var(--hr-blue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-}
-
-.hr-search svg {
-  width: 16px;
-  height: 16px;
-
-  flex-shrink: 0;
-
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.hr-search input {
-  width: 100%;
-  min-width: 0;
-
-  border: 0;
-  outline: none;
-
-  background: transparent;
-  color: var(--text-color);
-
-  font-size: 13px;
-}
-
-.hr-search input::placeholder {
-  color: var(--hr-faint);
-}
 
 /* =========================
    EMPLOYEE PROFILE
@@ -357,16 +290,6 @@
   stroke-linejoin: round;
 }
 
-.hr-btn-ghost {
-  border: 1px solid var(--hr-line);
-  background: transparent;
-  color: var(--text-color);
-}
-
-.hr-btn-ghost:hover {
-  background: var(--hr-hover);
-}
-
 .hr-btn-primary {
   border: 1px solid var(--hr-blue);
   background: var(--hr-blue);
@@ -476,18 +399,20 @@
 }
 
 .hr-modal {
-  --form-bg: var(--sidebar-bg);
-  --form-text: var(--text-color);
-  --form-muted: var(--muted-color);
-  --form-border: var(--border-color);
-  --form-accent: var(--accent-color);
-  --form-hover: var(--accent-hover);
-  --form-input-bg: var(--home-bg);
-  --form-input-text: var(--text-color);
+  --form-bg: var(--sidebar-bg, #ffffff);
+  --form-text: var(--text-color, #0b1220);
+  --form-muted: var(--muted-color, #64748b);
+  --form-border: var(--border-color, #e2e8f0);
+  --form-accent: var(--accent-color, #2563eb);
+  --form-hover: var(--accent-hover, #1d4ed8);
+  --form-input-bg: var(--home-bg, #f8fafc);
+  --form-input-text: var(--text-color, #0b1220);
+
+  color-scheme: light;
 
   box-sizing: border-box;
   width: 100%;
-  max-width: 600px;
+  max-width: 900px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
 
@@ -496,10 +421,14 @@
   background: var(--form-bg);
   color: var(--form-text);
 
-  border: 1px solid var(--form-accent);
-  border-radius: 10px;
+  border: 1px solid var(--form-border);
+  border-radius: 14px;
 
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+.home-page.dark-mode .hr-modal {
+  color-scheme: dark;
 }
 
 
@@ -540,7 +469,7 @@
   place-items: center;
 
   border: 1px solid var(--form-border);
-  border-radius: 5px;
+  border-radius: 8px;
 
   background: transparent;
   color: var(--form-text);
@@ -596,7 +525,9 @@
 }
 
 
-.hr-modal-field input {
+.hr-modal-field input,
+.hr-modal-field select,
+.hr-modal-field textarea {
   box-sizing: border-box;
 
   width: 100%;
@@ -606,7 +537,7 @@
   padding: 11px 12px;
 
   border: 1px solid var(--form-border);
-  border-radius: 4px;
+  border-radius: 8px;
 
   outline: none;
 
@@ -620,14 +551,48 @@
   transition: border-color 0.2s ease;
 }
 
-.hr-modal-field input::placeholder {
+.hr-modal-field textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.hr-modal-field input::placeholder,
+.hr-modal-field textarea::placeholder {
   color: var(--form-muted);
   opacity: 0.8;
 }
 
-.hr-modal-field input:focus {
+.hr-modal-field input:focus,
+.hr-modal-field select:focus,
+.hr-modal-field textarea:focus {
   border-color: var(--form-accent);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.hr-modal-field input[readonly] {
+  cursor: default;
+}
+
+.hr-modal-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 16px;
+  background-color: var(--form-input-bg);
+}
+
+.hr-modal-field select option {
+  background: var(--form-input-bg);
+  color: var(--form-input-text);
+}
+
+.home-page.dark-mode .hr-modal-field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 
@@ -636,6 +601,16 @@
 
   color: #e05252;
   font-size: 12px;
+}
+
+.hr-modal .hr-form-warning {
+  margin: 12px 0 0;
+  color: #b45309;
+  font-size: 12px;
+}
+
+.home-page.dark-mode .hr-modal .hr-form-warning {
+  color: #fbbf24;
 }
 
 
@@ -668,6 +643,28 @@
 
   cursor: pointer;
   transition: 0.2s ease;
+}
+
+.hr-modal-actions .hr-modal-cancel {
+  border-color: var(--form-border);
+  background: transparent;
+  color: var(--form-text);
+}
+
+.hr-modal-actions .hr-modal-cancel:hover {
+  background: var(--form-input-bg);
+  border-color: var(--form-border);
+}
+
+.hr-modal-actions .hr-modal-save {
+  border-color: var(--form-accent);
+  background: var(--form-accent);
+  color: #ffffff;
+}
+
+.hr-modal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .hr-modal-actions button:hover {
@@ -781,5 +778,147 @@
 
   .hr-tab {
     font-size: 13px;
+  }
+}
+
+
+/* Search Bar + Back Button */
+
+.hr-search-row {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 20px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--hr-line);
+}
+
+/* Search - Right Side */
+.hr-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 360px;
+  width: 360px;
+  max-width: 100%;
+  min-width: 220px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--hr-line);
+  border-radius: 12px;
+  background: var(--hr-card);
+  color: var(--hr-faint);
+  cursor: text;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hr-search:focus-within {
+  border-color: var(--hr-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.hr-search svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hr-page .hr-search input {
+  box-sizing: border-box;
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-color) !important;
+  font-family: inherit;
+  font-size: 13px;
+  opacity: 1;
+  visibility: visible;
+}
+
+.hr-page .hr-search input::placeholder {
+  color: var(--hr-faint) !important;
+  opacity: 1;
+}
+
+/* Back Button - Left Side */
+.hr-back-to-directory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: 10px;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hr-back-to-directory svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hr-back-to-directory:hover {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.home-page.dark-mode .hr-back-to-directory {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.13);
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+.home-page.dark-mode .hr-back-to-directory:hover {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .hr-search-row {
+    flex-wrap: wrap;
+    flex-direction: row-reverse;
+  }
+
+  .hr-search {
+    width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .hr-back-to-directory {
+    align-self: flex-start;
   }
 }

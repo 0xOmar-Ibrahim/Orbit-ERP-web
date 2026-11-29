@@ -1,13 +1,6 @@
-
 import React, { Component } from "react";
 import "../Themes/App.css";
-
-import {
-  Route,
-  Routes,
-  Navigate,
-  Outlet,
-} from "react-router-dom";
+import { Route, Routes, Navigate, Outlet } from "react-router-dom";
 
 import LoginForm from "./AdminLoginPage/LoginForm";
 import EmoloyeesPage from "./EmployeesManagement/EmployeesPage";
@@ -20,6 +13,8 @@ import ChangePassword from "./UserLoginPage/ChangePassword";
 import ProjectManagement from "./ProjectManagement/ProjectManagement";
 import CRM from "./CRM/CRM";
 import AccountingFinance from "./AccountingFinance/AccountingFinance";
+
+import MainTableHR from "./HR/MainTableHR";
 import HR from "./HR/HR";
 import HROverview from "./HR/Overview/Overview";
 import HRContracts from "./HR/Contracts/Contracts";
@@ -27,14 +22,15 @@ import HRDocuments from "./HR/Documents/Documents";
 import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
+
 import ReportsAnalytics from "./ReportsAnalytics/ReportsAnalytics";
 import Notifications from "./Notifications/Notifications";
 import Tasks from "./Tasks/Tasks";
 import Settings from "./Settings/Settings";
+
 import ViewEditCRM from "./CRM/ViewEditCRM/ViewEdit";
 import CRMDashboard from "./CRM/Dashboard/Dashboard";
 
-// Protect pages that require login
 function ProtectedRoute() {
   const user = localStorage.getItem("orbitUser");
   const authMethod = sessionStorage.getItem("orbitAuthMethod");
@@ -54,45 +50,41 @@ class App extends Component {
   render() {
     return (
       <Routes>
-        {/* Default page */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
-
-        {/* Public pages */}
+        {/* Public routes */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<UserForm />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/admin" element={<LoginForm />} />
-        <Route
-          path="/change-password"
-          element={<ChangePassword />}
-        />
+        <Route path="/change-password" element={<ChangePassword />} />
 
-        {/* Protected pages with shared Sidebar */}
+        {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<UserHome />}>
-            {/* Account Details / Home */}
-            <Route
-              index
-              element={<Navigate to="/home" replace />}
-            />
+            <Route index element={<Navigate to="/home" replace />} />
             <Route path="home" element={null} />
 
-            {/* Main modules */}
+            {/* Project Management */}
             <Route
               path="project-management"
               element={<ProjectManagement />}
             />
-{/* CRM Module */}
-<Route path="crm" element={<CRM />} />
-<Route path="crm/view-edit" element={<ViewEditCRM />} />
-<Route path="crm/dashboard" element={<CRMDashboard />} />
+
+            {/* CRM */}
+            <Route path="crm" element={<CRM />} />
+            <Route path="crm/view-edit" element={<ViewEditCRM />} />
+            <Route path="crm/dashboard" element={<CRMDashboard />} />
+
+            {/* Accounting & Finance */}
             <Route
               path="accounting-finance"
               element={<AccountingFinance />}
             />
-            <Route path="hr" element={<HR />}>
+
+            {/* HR Employees Table */}
+            <Route path="hr" element={<MainTableHR />} />
+
+            {/* Selected Employee Details and Tabs */}
+            <Route path="hr/:employeeId" element={<HR />}>
               <Route index element={<HROverview />} />
               <Route path="contracts" element={<HRContracts />} />
               <Route path="documents" element={<HRDocuments />} />
@@ -100,36 +92,24 @@ class App extends Component {
               <Route path="skills" element={<HRSkills />} />
               <Route path="attendance" element={<HRAttendance />} />
             </Route>
+
+            {/* Other modules */}
             <Route
               path="reports-analytics"
               element={<ReportsAnalytics />}
             />
-
-            {/* Other modules */}
-            <Route
-              path="notifications"
-              element={<Notifications />}
-            />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="settings" element={<Settings />} />
 
-            {/* Employees pages */}
-            <Route
-              path="employees"
-              element={<EmoloyeesPage />}
-            />
-            <Route
-              path="employees/add"
-              element={<AddEmployeePage />}
-            />
+            {/* Employees Management */}
+            <Route path="employees" element={<EmoloyeesPage />} />
+            <Route path="employees/add" element={<AddEmployeePage />} />
           </Route>
         </Route>
 
-        {/* Unknown paths */}
-        <Route
-          path="*"
-          element={<Navigate to="/home" replace />}
-        />
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     );
   }
