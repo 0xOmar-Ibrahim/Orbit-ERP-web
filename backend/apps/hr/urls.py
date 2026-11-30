@@ -14,6 +14,14 @@ from .views import (
     LeaveBalanceView,
     LeaveRequestPreview,
     LeaveRequestManagement,
+    DepartmentManagement,
+    JobPositionManagement,
+    AppraisalManagement,
+    PayrollManagement,
+    RecruitmentJobManagement,
+    ApplicantManagement,
+    ApplicantCVDownload,
+    ApplicantHire,
 )
 
 urlpatterns = [
@@ -86,5 +94,41 @@ urlpatterns = [
         "leave-requests/",
         LeaveRequestManagement.as_view(),
         name="leave-requests",
+    ),
+    path(
+        "departments/", 
+        DepartmentManagement.as_view()
+    ),
+    path(
+        "job-positions/",
+        JobPositionManagement.as_view()
+    ),
+    path(
+        "appraisals/",
+        AppraisalManagement.as_view()
+    ),
+    path(
+        "payrolls/", 
+        PayrollManagement.as_view()
+    ),
+    path(
+        "recruitment-jobs/",
+        RecruitmentJobManagement.as_view(),
+        name="recruitment-jobs",
+    ),
+    path(
+        "applicants/cv/",
+        ApplicantCVDownload.as_view(),
+        name="applicants-cv",
+    ),
+    path(
+        "applicants/hire/",
+        ApplicantHire.as_view(),
+        name="applicants-hire",
+    ),
+    path(
+        "applicants/",
+        ApplicantManagement.as_view(),
+        name="applicants",
     ),
 ]

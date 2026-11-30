@@ -34,6 +34,12 @@ from .models import (
     PublicHoliday,
     LeaveType,
     LeaveRequest,
+    JobPosition,
+    Department,
+    Payroll,
+    Appraisal,
+    RecruitmentJob,
+    Applicant,
 )
 from . import leave as leave_logic
 from .leave import project_to_year
@@ -43,7 +49,8 @@ from ..helpers import (
     calculate_attendance_metrics,
     is_valid_id,
     get_upload_storage,
-    delete_stored_file
+    delete_stored_file,
+    save_uploaded_file,
 )
 from .serializers import (
     AddSkillCategorySerializer,
@@ -64,6 +71,20 @@ from .serializers import (
     UpdatePublicHolidaySerializer,
     AddLeaveRequestSerializer,
     UpdateLeaveRequestSerializer,
+    AddDepartmentSerializer,
+    AddJobPositionSerializer,
+    UpdateDepartmentSerializer,
+    UpdateJobPositionSerializer,
+    AddAppraisalSerializer,
+    AddPayrollSerializer,
+    UpdateAppraisalSerializer,
+    UpdatePayrollSerializer,
+    AddRecruitmentJobSerializer,
+    UpdateRecruitmentJobSerializer,
+    AddApplicantSerializer,
+    UpdateApplicantSerializer,
+    APPLICANT_CV_FOLDER,
+    EMPLOYEE_DOCUMENTS_FOLDER,
 )
 
 class SkillCategoryManagement(APIView):
@@ -1064,28 +1085,62 @@ class EmployeeDocumentManagement(APIView):
         )
 
 
+def _authenticate_download(request):
+    """
+    Download links are opened directly by the browser, so besides the usual
+    auth they accept ?token=<access token>. Returns an error Response or None.
+    """
+    token = request.query_params.get("token")
+    if token:
+        try:
+            jwt_auth = JWTAuthentication()
+            validated_token = jwt_auth.get_validated_token(token)
+            request.user = jwt_auth.get_user(validated_token)
+        except Exception:
+            return Response(
+                {"error": "Invalid or expired token."},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+    elif not request.user or not request.user.is_authenticated:
+        return Response(
+            {"error": "Authentication credentials were not provided."},
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+    return None
+
+
+def _stream_stored_file(request, relative_path, download_name, missing_message):
+    """Stream a file from upload storage. ?inline=1 opens it in the browser."""
+    storage = get_upload_storage()
+
+    try:
+        if not relative_path or not storage.exists(relative_path):
+            raise FileNotFoundError
+        stored_file = storage.open(relative_path, "rb")
+    except (FileNotFoundError, SuspiciousFileOperation):
+        return Response(
+            {"error": missing_message},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    extension = os.path.splitext(relative_path)[1]
+    inline = request.query_params.get("inline") in ("1", "true")
+
+    return FileResponse(
+        stored_file,
+        as_attachment=not inline,
+        filename=f"{download_name}{extension}",
+    )
+
+
 class EmployeeDocumentDownload(APIView):
     """Streams a stored employee document to authenticated users."""
     permission_classes = [AllowAny]
 
     def get(self, request):
-        # Allow authentication via query param ?token=... or standard Authorization header
-        token = request.query_params.get("token")
-        if token:
-            try:
-                jwt_auth = JWTAuthentication()
-                validated_token = jwt_auth.get_validated_token(token)
-                request.user = jwt_auth.get_user(validated_token)
-            except Exception:
-                return Response(
-                    {"error": "Invalid or expired token."},
-                    status=status.HTTP_401_UNAUTHORIZED
-                )
-        elif not request.user or not request.user.is_authenticated:
-            return Response(
-                {"error": "Authentication credentials were not provided."},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+        auth_error = _authenticate_download(request)
+        if auth_error:
+            return auth_error
 
         document_id = request.query_params.get("document_id")
 
@@ -1109,26 +1164,11 @@ class EmployeeDocumentDownload(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        storage = get_upload_storage()
-
-        try:
-            if not document.file_path or not storage.exists(document.file_path):
-                raise FileNotFoundError
-            stored_file = storage.open(document.file_path, "rb")
-        except (FileNotFoundError, SuspiciousFileOperation):
-            return Response(
-                {"error": "The file for this document is missing on the server."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        extension = os.path.splitext(document.file_path)[1]
-        download_name = f"{document.document_name}{extension}"
-        inline = request.query_params.get("inline") in ("1", "true")
-
-        return FileResponse(
-            stored_file,
-            as_attachment=not inline,
-            filename=download_name,
+        return _stream_stored_file(
+            request,
+            document.file_path,
+            document.document_name,
+            "The file for this document is missing on the server.",
         )
 
 
@@ -2037,4 +2077,1083 @@ class LeaveRequestManagement(APIView):
 
         return Response(
             {"message": "Leave request deleted successfully."}
+        )
+
+class DepartmentManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "department_id",
+            "department_name",
+            "parent_department_id",
+            "manager_id",
+            "active",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            departments = Department.objects.values(
+                "department_id",
+                "department_name",
+                "description",
+                "parent_department_id",
+                "manager_id",
+                "active",
+                "created_at",
+                "updated_at",
+            ).filter(**filters).order_by("department_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                departments, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddDepartmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Department added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        department_id = request.data.get("department_id")
+
+        if not department_id:
+            return Response(
+                {"error": "Department ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            department = Department.objects.get(
+                department_id=department_id
+            )
+        except Department.DoesNotExist:
+            return Response(
+                {"error": "Department not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateDepartmentSerializer(
+            department,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Department updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        department_id = request.data.get("department_id")
+
+        if not department_id:
+            return Response(
+                {"error": "Department ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            department = Department.objects.get(
+                department_id=department_id
+            )
+        except Department.DoesNotExist:
+            return Response(
+                {"error": "Department not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            department.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This department is referenced by other records. "
+                    "Reassign those records before deleting the department."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Department deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+class JobPositionManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "position_id",
+            "title",
+            "department_id",
+            "expected_employee_count",
+            "active",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            positions = JobPosition.objects.values(
+                "position_id",
+                "title",
+                "department_id",
+                "description",
+                "expected_employee_count",
+                "active",
+                "created_at",
+                "updated_at",
+            ).filter(**filters).order_by("position_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                positions, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddJobPositionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Job position added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        position_id = request.data.get("position_id")
+
+        if not position_id:
+            return Response(
+                {"error": "Job position ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            position = JobPosition.objects.get(
+                position_id=position_id
+            )
+        except JobPosition.DoesNotExist:
+            return Response(
+                {"error": "Job position not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateJobPositionSerializer(
+            position,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Job position updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        position_id = request.data.get("position_id")
+
+        if not position_id:
+            return Response(
+                {"error": "Job position ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            position = JobPosition.objects.get(
+                position_id=position_id
+            )
+        except JobPosition.DoesNotExist:
+            return Response(
+                {"error": "Job position not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            position.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This job position is assigned to employees. "
+                    "Reassign those employees before deleting the position."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Job position deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+class AppraisalManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "appraisal_id",
+            "employee_id",
+            "reviewer_id",
+            "period_start",
+            "period_end",
+            "status",
+            "rating",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            appraisals = Appraisal.objects.values(
+                "appraisal_id",
+                "employee_id",
+                "reviewer_id",
+                "period_start",
+                "period_end",
+                "employee_feedback",
+                "manager_feedback",
+                "rating",
+                "status",
+                "goals",
+                "created_at",
+            ).filter(**filters).order_by("appraisal_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                appraisals, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddAppraisalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "An appraisal already exists for this employee "
+                    "and review period, or the submitted data violates a database constraint."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        appraisal_id = request.data.get("appraisal_id")
+
+        if not appraisal_id:
+            return Response(
+                {"error": "Appraisal ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            appraisal = Appraisal.objects.get(
+                appraisal_id=appraisal_id
+            )
+        except Appraisal.DoesNotExist:
+            return Response(
+                {"error": "Appraisal not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateAppraisalSerializer(
+            appraisal,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "The appraisal violates a database constraint "
+                    "or duplicates an existing review period."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        appraisal_id = request.data.get("appraisal_id")
+
+        if not appraisal_id:
+            return Response(
+                {"error": "Appraisal ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            appraisal = Appraisal.objects.get(
+                appraisal_id=appraisal_id
+            )
+        except Appraisal.DoesNotExist:
+            return Response(
+                {"error": "Appraisal not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            appraisal.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This appraisal is referenced by other records "
+                    "and cannot be deleted."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+class PayrollManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "payroll_id",
+            "employee_id",
+            "contract_id",
+            "period_start",
+            "period_end",
+            "status",
+            "currency",
+            "payment_date",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            payrolls = Payroll.objects.values(
+                "payroll_id",
+                "employee_id",
+                "contract_id",
+                "period_start",
+                "period_end",
+                "base_salary",
+                "allowances",
+                "deductions",
+                "net_pay",
+                "currency",
+                "status",
+                "payment_date",
+                "created_at",
+            ).filter(**filters).order_by("payroll_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                payrolls, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddPayrollSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "A payroll record already exists for this employee "
+                    "and pay period, or the submitted data violates a database constraint."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        payroll_id = request.data.get("payroll_id")
+
+        if not payroll_id:
+            return Response(
+                {"error": "Payroll ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            payroll = Payroll.objects.get(
+                payroll_id=payroll_id
+            )
+        except Payroll.DoesNotExist:
+            return Response(
+                {"error": "Payroll not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdatePayrollSerializer(
+            payroll,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "The payroll violates a database constraint "
+                    "or duplicates an existing pay period."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        payroll_id = request.data.get("payroll_id")
+
+        if not payroll_id:
+            return Response(
+                {"error": "Payroll ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            payroll = Payroll.objects.get(
+                payroll_id=payroll_id
+            )
+        except Payroll.DoesNotExist:
+            return Response(
+                {"error": "Payroll not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            payroll.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This payroll record is referenced by other records "
+                    "and cannot be deleted."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class RecruitmentJobManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "job_id",
+            "title",
+            "department_id",
+            "position_id",
+            "recruiter_id",
+            "status",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        search = request_parameters.get("search", "").strip()
+
+        try:
+            jobs = RecruitmentJob.objects.filter(**filters)
+
+            if search:
+                jobs = jobs.filter(title__icontains=search)
+
+            jobs = jobs.annotate(
+                applicants_count=Count("applicants")
+            ).values(
+                "job_id",
+                "title",
+                "department_id",
+                "department__department_name",
+                "position_id",
+                "position__title",
+                "openings",
+                "recruiter_id",
+                "recruiter__first_name",
+                "recruiter__last_name",
+                "status",
+                "opened_at",
+                "closed_at",
+                "description",
+                "created_at",
+                "applicants_count",
+            ).order_by("-created_at", "-job_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                jobs, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddRecruitmentJobSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        job = serializer.save()
+
+        return Response(
+            {
+                "message": "Recruitment job added successfully.",
+                "job_id": job.job_id,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    def _get_job(self, request):
+        """Read job_id from the body and return (job, None) or (None, error_response)."""
+        job_id = request.data.get("job_id")
+
+        if not job_id:
+            return None, Response(
+                {"error": "Recruitment job ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not is_valid_id(job_id):
+            return None, Response(
+                {"error": "Invalid recruitment job ID."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            return RecruitmentJob.objects.get(job_id=job_id), None
+        except RecruitmentJob.DoesNotExist:
+            return None, Response(
+                {"error": "Recruitment job not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+    def patch(self, request):
+        job, error = self._get_job(request)
+        if error:
+            return error
+
+        serializer = UpdateRecruitmentJobSerializer(
+            job,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Recruitment job updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        job, error = self._get_job(request)
+        if error:
+            return error
+
+        try:
+            job.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This job has applicants. "
+                    "Close or cancel it instead of deleting."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Recruitment job deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ApplicantManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+    # multipart/form-data for CV uploads, JSON otherwise
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    APPLICANT_VALUES = (
+        "applicant_id",
+        "job_id",
+        "job__title",
+        "job__status",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "cv",
+        "stage",
+        "interview_date",
+        "hired_employee_id",
+        "hired_employee__employee_code",
+        "notes",
+        "created_at",
+    )
+
+    def _get_applicant_id(self, request):
+        return (
+            request.data.get("applicant_id")
+            or request.query_params.get("applicant_id")
+        )
+
+    def _with_cv_url(self, request, applicant):
+        applicant["cv_download_url"] = (
+            request.build_absolute_uri(
+                reverse("applicants-cv")
+                + f"?applicant_id={applicant['applicant_id']}"
+            )
+            if applicant["cv"] else None
+        )
+        return applicant
+
+    def _get_applicant(self, request):
+        """Return (applicant, None) or (None, error_response)."""
+        applicant_id = self._get_applicant_id(request)
+
+        if not applicant_id:
+            return None, Response(
+                {"error": "applicant_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not is_valid_id(applicant_id):
+            return None, Response(
+                {"error": "applicant_id must be an integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            return Applicant.objects.get(applicant_id=applicant_id), None
+        except Applicant.DoesNotExist:
+            return None, Response(
+                {"error": "Applicant not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+    def get(self, request):
+        request_parameters = request.query_params
+        applicant_id = request_parameters.get("applicant_id")
+
+        # Get a specific applicant by ID
+        if applicant_id:
+            if not is_valid_id(applicant_id):
+                return Response(
+                    {"error": "applicant_id must be an integer."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            applicant = (
+                Applicant.objects
+                .filter(applicant_id=applicant_id)
+                .values(*self.APPLICANT_VALUES)
+                .first()
+            )
+
+            if not applicant:
+                return Response(
+                    {"error": "Applicant not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            return Response(
+                {"applicant": self._with_cv_url(request, applicant)}
+            )
+
+        # Exact-match filters
+        allowed_filters = {
+            "job_id",
+            "stage",
+            "hired_employee_id",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        # Interview date range filters
+        range_filters = {
+            "interview_from": "interview_date__date__gte",
+            "interview_to": "interview_date__date__lte",
+        }
+
+        for param, lookup in range_filters.items():
+            value = request_parameters.get(param)
+            if value:
+                filters[lookup] = value
+
+        try:
+            queryset = Applicant.objects.filter(**filters)
+
+            # Partial, case-insensitive search. Every word must match the
+            # applicant's first name, last name or email.
+            search = request_parameters.get("search", "").strip()
+            for term in search.split():
+                queryset = queryset.filter(
+                    Q(first_name__icontains=term)
+                    | Q(last_name__icontains=term)
+                    | Q(email__icontains=term)
+                )
+
+            applicants = (
+                queryset
+                .order_by("-created_at", "-applicant_id")
+                .values(*self.APPLICANT_VALUES)
+            )
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                applicants, request, view=self
+            )
+            page = [
+                self._with_cv_url(request, applicant)
+                for applicant in page
+            ]
+
+            return paginator.get_paginated_response(page)
+
+        except (ValueError, TypeError, DjangoValidationError):
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddApplicantSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        applicant = serializer.save()
+
+        return Response(
+            {
+                "message": "Applicant added successfully.",
+                "applicant_id": applicant.applicant_id,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        applicant, error = self._get_applicant(request)
+        if error:
+            return error
+
+        serializer = UpdateApplicantSerializer(
+            applicant,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Applicant updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        applicant, error = self._get_applicant(request)
+        if error:
+            return error
+
+        if applicant.stage == Applicant.ApplicantStage.HIRED:
+            return Response(
+                {
+                    "error": "Hired applicants are kept as the hiring record "
+                    "and cannot be deleted."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        cv_path = applicant.cv
+        applicant.delete()
+        # Remove the file only after the row is gone
+        delete_stored_file(cv_path)
+
+        return Response(
+            {"message": "Applicant deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ApplicantCVDownload(APIView):
+    """Streams an applicant's CV to authenticated users."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        auth_error = _authenticate_download(request)
+        if auth_error:
+            return auth_error
+
+        applicant_id = request.query_params.get("applicant_id")
+
+        if not applicant_id:
+            return Response(
+                {"error": "applicant_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not is_valid_id(applicant_id):
+            return Response(
+                {"error": "applicant_id must be an integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            applicant = Applicant.objects.get(applicant_id=applicant_id)
+        except Applicant.DoesNotExist:
+            return Response(
+                {"error": "Applicant not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return _stream_stored_file(
+            request,
+            applicant.cv,
+            f"{applicant.first_name}_{applicant.last_name}_CV",
+            "This applicant has no CV on the server.",
+        )
+
+
+class ApplicantHire(APIView):
+    """
+    Hire an applicant: create the Employee (through accounts.AddEmployeeSerializer),
+    link it to the applicant, copy the CV into the employee's documents,
+    and close the job once all openings are filled. All in one transaction.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        # Imported here: accounts.serializers imports hr.models at module level
+        from apps.accounts.serializers import AddEmployeeSerializer
+
+        applicant_id = request.data.get("applicant_id")
+
+        if not applicant_id:
+            return Response(
+                {"error": "applicant_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not is_valid_id(applicant_id):
+            return Response(
+                {"error": "applicant_id must be an integer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        copied_cv_path = ""
+
+        try:
+            with transaction.atomic():
+                try:
+                    applicant = (
+                        Applicant.objects
+                        .select_for_update()
+                        .select_related("job")
+                        .get(applicant_id=applicant_id)
+                    )
+                except Applicant.DoesNotExist:
+                    return Response(
+                        {"error": "Applicant not found."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
+                job = applicant.job
+
+                if applicant.stage == Applicant.ApplicantStage.HIRED:
+                    return Response(
+                        {"error": "This applicant is already hired."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+
+                if job.status == RecruitmentJob.JobStatus.CANCELLED:
+                    return Response(
+                        {"error": "This job was cancelled; its applicants cannot be hired."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+
+                # Defaults from the applicant and the job; the request overrides them
+                employee_data = {
+                    "first_name": applicant.first_name,
+                    "last_name": applicant.last_name,
+                    "hire_date": timezone.localdate(),
+                    "employment_status": Employee.EmploymentStatus.ACTIVE,
+                }
+                if applicant.phone:
+                    employee_data["phone"] = applicant.phone
+                if job.department_id:
+                    employee_data["department_id"] = job.department_id
+                if job.position_id:
+                    employee_data["position_id"] = job.position_id
+
+                for field, value in request.data.items():
+                    if field != "applicant_id":
+                        employee_data[field] = value
+
+                employee_serializer = AddEmployeeSerializer(data=employee_data)
+                if not employee_serializer.is_valid():
+                    return Response(
+                        {
+                            "error": "Employee data is invalid.",
+                            "employee": employee_serializer.errors,
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                employee = employee_serializer.save()
+
+                applicant.stage = Applicant.ApplicantStage.HIRED
+                applicant.hired_employee = employee
+                applicant.save(update_fields=["stage", "hired_employee"])
+
+                # Copy the CV so each record owns its own file
+                storage = get_upload_storage()
+                if applicant.cv and storage.exists(applicant.cv):
+                    with storage.open(applicant.cv, "rb") as cv_file:
+                        copied_cv_path = save_uploaded_file(
+                            cv_file, EMPLOYEE_DOCUMENTS_FOLDER
+                        )
+                    EmployeeDocument.objects.create(
+                        employee=employee,
+                        document_type=EmployeeDocument.DocumentType.CV,
+                        document_name=f"{employee.first_name} {employee.last_name} CV"[:200],
+                        file_path=copied_cv_path,
+                        uploaded_by=request.user,
+                    )
+
+                # Close the job once every opening is filled
+                job_closed = False
+                hired_count = job.applicants.filter(
+                    stage=Applicant.ApplicantStage.HIRED
+                ).count()
+
+                if (
+                    job.status == RecruitmentJob.JobStatus.OPEN
+                    and hired_count >= job.openings
+                ):
+                    job.status = RecruitmentJob.JobStatus.CLOSED
+                    job.closed_at = job.closed_at or timezone.localdate()
+                    job.save(update_fields=["status", "closed_at"])
+                    job_closed = True
+
+        except IntegrityError:
+            delete_stored_file(copied_cv_path)
+            return Response(
+                {
+                    "error": "The employee could not be created because the data "
+                    "conflicts with an existing record (e.g. work email or national ID)."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        except Exception:
+            delete_stored_file(copied_cv_path)
+            raise
+
+        return Response(
+            {
+                "message": "Applicant hired successfully.",
+                "applicant_id": applicant.applicant_id,
+                "employee_id": employee.employee_id,
+                "employee_code": employee.employee_code,
+                "job_closed": job_closed,
+            },
+            status=status.HTTP_201_CREATED,
         )

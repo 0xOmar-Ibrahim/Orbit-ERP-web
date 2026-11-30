@@ -4346,6 +4346,1426 @@
               "response": []
             }
           ]
+        },
+        {
+          "name": "Departments",
+          "item": [
+            {
+              "name": "Get Departments",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/departments/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "departments",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "department_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "department_name",
+                      "value": "Engineering",
+                      "disabled": true
+                    },
+                    {
+                      "key": "parent_department_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "manager_id",
+                      "value": "5",
+                      "disabled": true
+                    },
+                    {
+                      "key": "active",
+                      "value": "true",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List departments. Optional exact filters: department_id, department_name, parent_department_id, manager_id, active. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Department",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/departments/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "departments",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_name\": \"Engineering\",\n    \"description\": \"Software Engineering Department\",\n    \"parent_department\": null,\n    \"manager\": 5,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Create a department. Fields: department_name, description, parent_department (parent department ID or null), manager (employee ID or null), active."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Department",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/departments/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "departments",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_id\": 1,\n    \"description\": \"Updated Engineering Department\",\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Partially update a department. department_id is required; send only the fields to change. Foreign key fields use parent_department and manager."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Department",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/departments/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "departments",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Delete a department. department_id is required. Child departments and job positions may have their department references set to NULL according to the model's SET_NULL relationships."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Job Positions",
+          "item": [
+            {
+              "name": "Get Job Positions",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "job-positions",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "position_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "title",
+                      "value": "Backend",
+                      "disabled": true
+                    },
+                    {
+                      "key": "department_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "expected_employee_count",
+                      "value": "5",
+                      "disabled": true
+                    },
+                    {
+                      "key": "active",
+                      "value": "true",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List job positions. Optional exact filters: position_id, title, department_id, expected_employee_count, active. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Job Position",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "job-positions",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Backend Developer\",\n    \"department\": 1,\n    \"description\": \"Develops backend systems\",\n    \"expected_employee_count\": 5,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Create a job position. Fields: title, department (department ID or null), description, expected_employee_count, active."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Job Position",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "job-positions",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"position_id\": 1,\n    \"expected_employee_count\": 8,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Partially update a job position. position_id is required; send only the fields to change. The department foreign key field is department."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Job Position",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "job-positions",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"position_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Delete a job position. position_id is required. Check employee references before deleting."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Recruitment Jobs",
+          "item": [
+            {
+              "name": "Get Recruitment Jobs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "title",
+                      "value": "Backend Engineer",
+                      "disabled": true
+                    },
+                    {
+                      "key": "department_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "position_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "recruiter_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "open",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "engineer",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List recruitment jobs (newest first) with department/position/recruiter names and applicants_count. Optional exact filters: job_id, title, department_id, position_id, recruiter_id, status (draft|open|closed|cancelled). search = case-insensitive title match. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Recruitment Job",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Backend Engineer\",\n    \"position_id\": 1,\n    \"openings\": 2,\n    \"recruiter_id\": 1,\n    \"status\": \"open\",\n    \"description\": \"Hiring backend engineers for the ERP team\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Create a recruitment job. Only title is required. department_id is filled from the position if omitted. status=open sets opened_at to today; closed/cancelled sets closed_at to today."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Recruitment Job",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"job_id\": 1,\n    \"status\": \"closed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Partially update a recruitment job by job_id (in body). Cancelled jobs cannot be reopened."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Recruitment Job",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"job_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Delete a recruitment job by job_id (in body). Returns 409 if the job has applicants; close or cancel it instead."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Applicants",
+          "item": [
+            {
+              "name": "Get Applicants",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "applicant_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "stage",
+                      "value": "new",
+                      "disabled": true
+                    },
+                    {
+                      "key": "hired_employee_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "sara",
+                      "disabled": true
+                    },
+                    {
+                      "key": "interview_from",
+                      "value": "2026-12-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "interview_to",
+                      "value": "2026-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List applicants (newest first). applicant_id returns one applicant. Exact filters: job_id, stage (new|screening|interview|offer|hired|refused), hired_employee_id. search matches first/last name or email (every word). interview_from/interview_to filter by interview date. Each row has cv_download_url (null if no CV)."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Applicant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Create an applicant for an OPEN job (multipart/form-data so a CV can be attached; JSON works when there is no CV). Required: job_id, first_name, last_name. cv_file allowed types: pdf, doc, docx, jpg, jpeg, png (max 10 MB). stage cannot be 'hired' (use Hire Applicant). One application per email per job.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "first_name",
+                      "value": "Sara",
+                      "type": "text"
+                    },
+                    {
+                      "key": "last_name",
+                      "value": "Ali",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "sara.ali@example.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "phone",
+                      "value": "01000000000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "notes",
+                      "value": "Referred by the team lead",
+                      "type": "text"
+                    },
+                    {
+                      "key": "cv_file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Applicant",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Partially update an applicant by applicant_id. Send multipart with cv_file to replace the CV, or remove_cv=true to delete it. stage cannot be set to 'hired' here. Hired applicants are read-only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"stage\": \"interview\",\n    \"interview_date\": \"2026-12-05T10:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Applicant",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Delete an applicant and their CV file. Hired applicants cannot be deleted (409).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Download Applicant CV",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/cv/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    "cv",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "applicant_id",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "inline",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "token",
+                      "value": "<access token>",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Stream the applicant's CV. Auth via header/cookie or ?token=<access token> (for browser links). inline=1 opens it in the browser instead of downloading."
+              },
+              "response": []
+            },
+            {
+              "name": "Hire Applicant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/hire/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    "hire",
+                    ""
+                  ]
+                },
+                "description": "Hire an applicant: creates the Employee (same rules as Add Employee), sets stage=hired and links hired_employee, copies the CV into the employee's documents, and closes the job when hired count reaches openings. first_name, last_name, phone come from the applicant; department_id and position_id from the job; hire_date defaults to today. Any of these can be overridden in the body. Response includes employee_id, employee_code and job_closed.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"work_email\": \"sara.ali@orbit.com\",\n    \"password\": \"ChangeMe123!\",\n    \"national_id\": \"29903010100000\",\n    \"gender\": \"female\",\n    \"role\": 1,\n    \"date_of_birth\": \"1999-03-01\",\n    \"employment_type\": \"full_time\",\n    \"manager_id\": 1,\n    \"schedule_id\": 1,\n    \"branch_id\": 1,\n    \"address\": \"Cairo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Appraisals",
+          "item": [
+            {
+              "name": "Get Appraisals",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "appraisals",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "appraisal_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "employee_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "reviewer_id",
+                      "value": "2",
+                      "disabled": true
+                    },
+                    {
+                      "key": "period_start",
+                      "value": "2026-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "period_end",
+                      "value": "2026-06-30",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "draft",
+                      "disabled": true
+                    },
+                    {
+                      "key": "rating",
+                      "value": "4",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List appraisals. Optional exact filters: appraisal_id, employee_id, reviewer_id, period_start, period_end, status, rating. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Appraisal",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "appraisals",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"employee_id\": 1,\n    \"reviewer_id\": 2,\n    \"period_start\": \"2026-01-01\",\n    \"period_end\": \"2026-06-30\",\n    \"employee_feedback\": \"I completed the assigned objectives.\",\n    \"manager_feedback\": \"Good performance and collaboration.\",\n    \"rating\": 4,\n    \"status\": \"draft\",\n    \"goals\": \"Improve system design and code review skills.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Create an appraisal. employee_id and reviewer_id must refer to different employees. period_end must be after period_start. rating is nullable and must be between 1 and 5. Status choices: draft, in_progress, done, cancelled. Only one appraisal is allowed per employee and review period."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Appraisal",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "appraisals",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"appraisal_id\": 1,\n    \"manager_feedback\": \"Updated performance feedback.\",\n    \"rating\": 5,\n    \"status\": \"done\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Partially update an appraisal. appraisal_id is required; send only fields to change. employee_id and reviewer_id are employee IDs. The employee cannot review themselves."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Appraisal",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "appraisals",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"appraisal_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Delete an appraisal. appraisal_id is required. Employee and reviewer foreign keys use PROTECT, so deleting referenced employees is prevented; appraisal itself can be deleted unless another model references it."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Payrolls",
+          "item": [
+            {
+              "name": "Get Payrolls",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "payrolls",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "payroll_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "employee_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "contract_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "period_start",
+                      "value": "2026-11-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "period_end",
+                      "value": "2026-11-30",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "draft",
+                      "disabled": true
+                    },
+                    {
+                      "key": "currency",
+                      "value": "EGP",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment_date",
+                      "value": "2026-11-30",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List payroll records. Optional exact filters: payroll_id, employee_id, contract_id, period_start, period_end, status, currency, payment_date. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Payroll",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "payrolls",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"employee_id\": 1,\n    \"contract_id\": 1,\n    \"period_start\": \"2026-11-01\",\n    \"period_end\": \"2026-11-30\",\n    \"base_salary\": \"15000.00\",\n    \"allowances\": \"2000.00\",\n    \"deductions\": \"500.00\",\n    \"currency\": \"EGP\",\n    \"status\": \"draft\",\n    \"payment_date\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Create a payroll record. employee_id is required; contract_id is optional/null. net_pay is calculated by the API as base_salary + allowances - deductions and should not be sent. period_end must be after period_start. Status choices: draft, approved, paid, cancelled. Only one payroll record is allowed per employee and pay period."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Payroll",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "payrolls",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"payroll_id\": 1,\n    \"allowances\": \"2500.00\",\n    \"deductions\": \"500.00\",\n    \"status\": \"approved\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Partially update a payroll record. payroll_id is required; send only fields to change. net_pay is recalculated by the API from base_salary + allowances - deductions and should not be sent."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Payroll",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "payrolls",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"payroll_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Delete a payroll record. payroll_id is required. Employee is PROTECT and contract is SET_NULL; deleting a payroll record does not delete its employee or contract."
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },
