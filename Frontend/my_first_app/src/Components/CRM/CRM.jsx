@@ -8,7 +8,7 @@ import NewLeadSource from "./NewLeadSource";
 import OpportunityDetails from "./OpportunityDetails";
 import { authFetch, API } from "../../Services/authFetch";
 
-const CRM_URL = `${API}/crm`;
+const CRM_URL = `${API}/api/crm`;
 
 const STAGES = ["Lead", "Qualified", "Proposal", "Negotiation", "Closed"];
 
@@ -32,8 +32,6 @@ async function call(path, { method = "GET", body } = {}) {
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
-
-  
 
   const responseText = await res.text();
 
@@ -75,22 +73,14 @@ async function call(path, { method = "GET", body } = {}) {
 
   return data;
 }
-// async function callAuth(path) {
-//   const res = await authFetch(`${API}/api/auth/${path}`);
-
-//   const res = await authFetch(`${API}/admin/${path}`);
-
-
-//   const data = await res.json();
-
-//   if (!res.ok) {
-//     throw new Error(
-//       data?.detail || data?.error || "Unable to load employees."
-//     );
-//   }
-
-//   return data;
-// }
+async function callAuth(path) {
+  const res = await authFetch(`${API}/api/auth/${path}`);
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.detail || data?.error || "Unable to load employees.");
+  }
+  return data;
+}
 
 const toUiOpportunity = (o) => ({
   id: o.opportunity_id,
@@ -202,7 +192,7 @@ function CRM() {
         call("customers/"),
         call("contacts/"),
         call("lead-sources/"),
-        call("employees/"),
+        callAuth("employee/?page_size=100"),
       ]);
 
       const opportunityList = Array.isArray(opps?.opportunities)
@@ -211,16 +201,21 @@ function CRM() {
         ? opps.results
         : [];
 
-      // Extract unique employees from opportunity data
+      const employeeList =
+        employeeResponse?.Employees ||
+        employeeResponse?.employees ||
+        employeeResponse?.results ||
+        (Array.isArray(employeeResponse) ? employeeResponse : []);
       setSalespeople(
-  (employeeResponse?.Employees || []).map((employee) => ({
-    ...employee,
-    id: employee.employee_id,
-    name: `${employee.first_name || ""} ${
-      employee.last_name || ""
-    }`.trim(),
-  }))
-);
+        employeeList.map((employee) => ({
+          ...employee,
+          id: employee.employee_id ?? employee.id,
+          name:
+            `${employee.first_name || ""} ${employee.last_name || ""}`.trim() ||
+            employee.name ||
+            employee.username,
+        }))
+      );
 
       setOpportunities(opportunityList.map(toUiOpportunity));
 

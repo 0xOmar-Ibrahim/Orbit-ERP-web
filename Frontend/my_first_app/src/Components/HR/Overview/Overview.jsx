@@ -61,12 +61,16 @@ export default function Overview() {
 
         if (contractsRes.status === "fulfilled") {
           const c = contractsRes.value;
-          setContractsList(Array.isArray(c) ? c : c.results || c.contracts || []);
+          setContractsList(
+            Array.isArray(c) ? c : c.results || c.contracts || []
+          );
         }
 
         if (docsRes.status === "fulfilled") {
           const d = docsRes.value;
-          setDocumentsList(Array.isArray(d) ? d : d.results || d.documents || []);
+          setDocumentsList(
+            Array.isArray(d) ? d : d.results || d.documents || []
+          );
         }
 
         if (skillsRes.status === "fulfilled") {
@@ -89,7 +93,8 @@ export default function Overview() {
   });
 
   const expiring = documentsList.filter((item) => {
-    if (item.status === "Expiring soon" || item.status === "EXPIRING") return true;
+    if (item.status === "Expiring soon" || item.status === "EXPIRING")
+      return true;
     if (item.expiry_date) {
       const diff = new Date(item.expiry_date) - new Date();
       return diff > 0 && diff < 30 * 24 * 60 * 60 * 1000;
@@ -125,26 +130,25 @@ export default function Overview() {
           <span className="hr-overview-kicker">EMPLOYEE RECORDS</span>
           <h2>Overview</h2>
           <p className="hr-overview-description">
-            Quick snapshot of employment terms, compliance documents, and active profile details.
+            Quick snapshot of employment terms, compliance documents, and active
+            profile details.
           </p>
         </div>
 
-        <Link to="/hr/documents" className="hr-overview-docs">
-          <FileIcon />
-          View Documents
-        </Link>
+        <Link to="documents" className="hr-overview-docs">
+  <FileIcon />
+  View Documents
+</Link>
       </div>
 
-           <div className="hr-overview-grid">
+      <div className="hr-overview-grid">
         <div className="hr-overview-card">
           <div className="hr-overview-icon blue">
             <BriefcaseIcon />
           </div>
           <div className="hr-overview-copy">
             <span>Current contract</span>
-            <strong>
-              {loading ? "..." : current ? "Running" : "None"}
-            </strong>
+            <strong>{loading ? "..." : current ? "Running" : "None"}</strong>
           </div>
         </div>
 
@@ -201,8 +205,11 @@ export default function Overview() {
                 </tr>
               ) : filteredContracts.length > 0 ? (
                 filteredContracts.map((c) => {
-                  const isRunning = c.status === "Running" || c.status === "ACTIVE";
-                  const statusClass = isRunning ? "status-running" : "status-expired";
+                  const isRunning =
+                    c.status === "Running" || c.status === "ACTIVE";
+                  const statusClass = isRunning
+                    ? "status-running"
+                    : "status-expired";
 
                   return (
                     <tr
@@ -211,7 +218,9 @@ export default function Overview() {
                     >
                       <td>
                         <div className="hr-contract-number">
-                          <strong>{c.contract_number || c.number || "—"}</strong>
+                          <strong>
+                            {c.contract_number || c.number || "—"}
+                          </strong>
                         </div>
                       </td>
 
@@ -244,7 +253,10 @@ export default function Overview() {
         </div>
 
         <div className="hr-contracts-table-footer">
-          <span>Showing {filteredContracts.length} of {contractsList.length} contracts</span>
+          <span>
+            Showing {filteredContracts.length} of {contractsList.length}{" "}
+            contracts
+          </span>
           <span>Records synced with Orbit HR Core</span>
         </div>
       </div>

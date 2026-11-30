@@ -6,22 +6,22 @@ const EMPTY_DATA = [];
 
 const API_CONFIG = {
   campaigns: {
-    endpoint: `${API}/crm/lead_sources/`,
+    endpoint: `${API}/api/crm/lead_sources/`,
     responseKey: "LeadSources",
     idKey: "source_id",
   },
   customers: {
-    endpoint: `${API}/crm/customers/`,
+    endpoint: `${API}/api/crm/customers/`,
     responseKey: "Customers",
     idKey: "customer_code",
   },
   contacts: {
-    endpoint: `${API}/crm/contacts/`,
+    endpoint: `${API}/api/crm/contacts/`,
     responseKey: "Contacts",
     idKey: "contact_id",
   },
   opportunities: {
-    endpoint: `${API}/crm/opportunities/`,
+    endpoint: `${API}/api/crm/opportunities/`,
     responseKey: "opportunities",
     idKey: "opportunity_id",
   },
@@ -94,7 +94,7 @@ const CRMDataTable = ({
       if (entityType === "customers") {
         const [customersResponse, sourcesResponse] = await Promise.all([
           authFetch(config.endpoint),
-          authFetch(`${API}/crm/lead_sources/`),
+          authFetch(`${API}/api/crm/lead_sources/`),
         ]);
 
         const [customersResult, sourcesResult] = await Promise.all([
@@ -131,7 +131,7 @@ const CRMDataTable = ({
       if (entityType === "contacts") {
         const [contactsResponse, customersResponse] = await Promise.all([
           authFetch(config.endpoint),
-          authFetch(`${API}/crm/customers/`),
+          authFetch(`${API}/api/crm/customers/`),
         ]);
 
         const [contactsResult, customersResult] = await Promise.all([
@@ -173,8 +173,8 @@ const CRMDataTable = ({
         const [opportunitiesResponse, customersResponse, employeesResponse] =
           await Promise.all([
             authFetch(config.endpoint),
-            authFetch(`${API}/crm/customers/`),
-            authFetch(`${API}/crm/employees/`),
+            authFetch(`${API}/api/crm/customers/`),
+            authFetch(`${API}/api/auth/employee/?page_size=100`),
           ]);
 
         const [opportunitiesResult, customersResult, employeesResult] =
@@ -186,7 +186,11 @@ const CRMDataTable = ({
 
         const opportunities = opportunitiesResult.opportunities;
         const customers = customersResult.Customers;
-        const employees = employeesResult.Employees;
+        const employees =
+          employeesResult.Employees ||
+          employeesResult.employees ||
+          employeesResult.results ||
+          (Array.isArray(employeesResult) ? employeesResult : null);
 
         if (
           !Array.isArray(opportunities) ||

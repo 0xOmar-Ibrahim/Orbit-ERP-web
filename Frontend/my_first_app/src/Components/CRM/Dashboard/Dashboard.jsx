@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { authFetch, API } from "../../../Services/authFetch";
 import "./Dashboard.css";
 
-const OVERVIEW_URL = `${API}/crm/overview/`;
-const OPPORTUNITIES_URL = `${API}/crm/opportunities/`;
-const CUSTOMERS_URL = `${API}/crm/customers/`;
-const EMPLOYEES_URL = `${API}/crm/employees/`;
+const OVERVIEW_URL = `${API}/api/crm/overview/`;
+const OPPORTUNITIES_URL = `${API}/api/crm/opportunities/`;
+const CUSTOMERS_URL = `${API}/api/crm/customers/`;
+const EMPLOYEES_URL = `${API}/api/auth/employee/`;
 
 const STAGES = ["lead", "qualified", "proposal", "negotiation", "closed"];
 const STATUSES = ["open", "won", "lost"];

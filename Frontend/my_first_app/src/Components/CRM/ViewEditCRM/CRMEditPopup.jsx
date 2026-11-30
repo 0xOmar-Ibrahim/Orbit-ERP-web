@@ -206,7 +206,7 @@ const CRMEditPopup = ({
         setOptionsError("");
 
         const response = await authFetch(
-          `${API}/crm/opportunity-options/`
+          `${API}/api/crm/opportunity-options/`
         );
 
         const result = await response.json();

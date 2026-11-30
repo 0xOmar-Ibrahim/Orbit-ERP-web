@@ -199,7 +199,10 @@ export default function HR() {
     async function loadEmployeeData() {
       try {
         setLoading(true);
-
+        if (employeeId && !/^\d+$/.test(employeeId)) {
+          setDetails(null);
+          return;
+        }
         const profileRes = await apiRequest("/auth/me/");
         const u = profileRes.user || profileRes.employee || profileRes;
         setUser(u);
