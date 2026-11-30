@@ -4985,6 +4985,346 @@
           ]
         },
         {
+          "name": "Applicants",
+          "item": [
+            {
+              "name": "Get Applicants",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "applicant_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "stage",
+                      "value": "new",
+                      "disabled": true
+                    },
+                    {
+                      "key": "hired_employee_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "sara",
+                      "disabled": true
+                    },
+                    {
+                      "key": "interview_from",
+                      "value": "2026-12-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "interview_to",
+                      "value": "2026-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List applicants (newest first). applicant_id returns one applicant. Exact filters: job_id, stage (new|screening|interview|offer|hired|refused), hired_employee_id. search matches first/last name or email (every word). interview_from/interview_to filter by interview date. Each row has cv_download_url (null if no CV)."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Applicant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Create an applicant for an OPEN job (multipart/form-data so a CV can be attached; JSON works when there is no CV). Required: job_id, first_name, last_name. cv_file allowed types: pdf, doc, docx, jpg, jpeg, png (max 10 MB). stage cannot be 'hired' (use Hire Applicant). One application per email per job.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "first_name",
+                      "value": "Sara",
+                      "type": "text"
+                    },
+                    {
+                      "key": "last_name",
+                      "value": "Ali",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "sara.ali@example.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "phone",
+                      "value": "01000000000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "notes",
+                      "value": "Referred by the team lead",
+                      "type": "text"
+                    },
+                    {
+                      "key": "cv_file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Applicant",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Partially update an applicant by applicant_id. Send multipart with cv_file to replace the CV, or remove_cv=true to delete it. stage cannot be set to 'hired' here. Hired applicants are read-only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"stage\": \"interview\",\n    \"interview_date\": \"2026-12-05T10:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Applicant",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    ""
+                  ]
+                },
+                "description": "Delete an applicant and their CV file. Hired applicants cannot be deleted (409).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Download Applicant CV",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/cv/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    "cv",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "applicant_id",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "inline",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "token",
+                      "value": "<access token>",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Stream the applicant's CV. Auth via header/cookie or ?token=<access token> (for browser links). inline=1 opens it in the browser instead of downloading."
+              },
+              "response": []
+            },
+            {
+              "name": "Hire Applicant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/hire/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "applicants",
+                    "hire",
+                    ""
+                  ]
+                },
+                "description": "Hire an applicant: creates the Employee (same rules as Add Employee), sets stage=hired and links hired_employee, copies the CV into the employee's documents, and closes the job when hired count reaches openings. first_name, last_name, phone come from the applicant; department_id and position_id from the job; hire_date defaults to today. Any of these can be overridden in the body. Response includes employee_id, employee_code and job_closed.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"work_email\": \"sara.ali@orbit.com\",\n    \"password\": \"ChangeMe123!\",\n    \"national_id\": \"29903010100000\",\n    \"gender\": \"female\",\n    \"role\": 1,\n    \"date_of_birth\": \"1999-03-01\",\n    \"employment_type\": \"full_time\",\n    \"manager_id\": 1,\n    \"schedule_id\": 1,\n    \"branch_id\": 1,\n    \"address\": \"Cairo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Appraisals",
           "item": [
             {

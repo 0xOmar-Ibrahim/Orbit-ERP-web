@@ -19,6 +19,9 @@ from .views import (
     AppraisalManagement,
     PayrollManagement,
     RecruitmentJobManagement,
+    ApplicantManagement,
+    ApplicantCVDownload,
+    ApplicantHire,
 )
 
 urlpatterns = [
@@ -112,5 +115,20 @@ urlpatterns = [
         "recruitment-jobs/",
         RecruitmentJobManagement.as_view(),
         name="recruitment-jobs",
+    ),
+    path(
+        "applicants/cv/",
+        ApplicantCVDownload.as_view(),
+        name="applicants-cv",
+    ),
+    path(
+        "applicants/hire/",
+        ApplicantHire.as_view(),
+        name="applicants-hire",
+    ),
+    path(
+        "applicants/",
+        ApplicantManagement.as_view(),
+        name="applicants",
     ),
 ]
