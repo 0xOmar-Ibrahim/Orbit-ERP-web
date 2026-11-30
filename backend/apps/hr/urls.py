@@ -17,7 +17,8 @@ from .views import (
     DepartmentManagement,
     JobPositionManagement,
     AppraisalManagement,
-    PayrollManagement
+    PayrollManagement,
+    RecruitmentJobManagement,
 )
 
 urlpatterns = [
@@ -106,5 +107,10 @@ urlpatterns = [
     path(
         "payrolls/", 
         PayrollManagement.as_view()
+    ),
+    path(
+        "recruitment-jobs/",
+        RecruitmentJobManagement.as_view(),
+        name="recruitment-jobs",
     ),
 ]

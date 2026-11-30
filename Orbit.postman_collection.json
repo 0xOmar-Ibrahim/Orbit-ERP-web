@@ -4766,6 +4766,225 @@
           ]
         },
         {
+          "name": "Recruitment Jobs",
+          "item": [
+            {
+              "name": "Get Recruitment Jobs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "job_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "title",
+                      "value": "Backend Engineer",
+                      "disabled": true
+                    },
+                    {
+                      "key": "department_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "position_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "recruiter_id",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "open",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "engineer",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "List recruitment jobs (newest first) with department/position/recruiter names and applicants_count. Optional exact filters: job_id, title, department_id, position_id, recruiter_id, status (draft|open|closed|cancelled). search = case-insensitive title match. Pagination: page, page_size."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Recruitment Job",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Backend Engineer\",\n    \"position_id\": 1,\n    \"openings\": 2,\n    \"recruiter_id\": 1,\n    \"status\": \"open\",\n    \"description\": \"Hiring backend engineers for the ERP team\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Create a recruitment job. Only title is required. department_id is filled from the position if omitted. status=open sets opened_at to today; closed/cancelled sets closed_at to today."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Recruitment Job",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"job_id\": 1,\n    \"status\": \"closed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Partially update a recruitment job by job_id (in body). Cancelled jobs cannot be reopened."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Recruitment Job",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"job_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "recruitment-jobs",
+                    ""
+                  ]
+                },
+                "description": "Delete a recruitment job by job_id (in body). Returns 409 if the job has applicants; close or cancel it instead."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Appraisals",
           "item": [
             {

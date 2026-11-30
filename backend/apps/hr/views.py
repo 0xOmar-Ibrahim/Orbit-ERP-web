@@ -37,7 +37,8 @@ from .models import (
     JobPosition,
     Department,
     Payroll,
-    Appraisal
+    Appraisal,
+    RecruitmentJob,
 )
 from . import leave as leave_logic
 from .leave import project_to_year
@@ -75,7 +76,9 @@ from .serializers import (
     AddAppraisalSerializer,
     AddPayrollSerializer,
     UpdateAppraisalSerializer,
-    UpdatePayrollSerializer
+    UpdatePayrollSerializer,
+    AddRecruitmentJobSerializer,
+    UpdateRecruitmentJobSerializer,
 )
 
 class SkillCategoryManagement(APIView):
@@ -2592,5 +2595,146 @@ class PayrollManagement(APIView):
 
         return Response(
             {"message": "Payroll deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class RecruitmentJobManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "job_id",
+            "title",
+            "department_id",
+            "position_id",
+            "recruiter_id",
+            "status",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        search = request_parameters.get("search", "").strip()
+
+        try:
+            jobs = RecruitmentJob.objects.filter(**filters)
+
+            if search:
+                jobs = jobs.filter(title__icontains=search)
+
+            jobs = jobs.annotate(
+                applicants_count=Count("applicants")
+            ).values(
+                "job_id",
+                "title",
+                "department_id",
+                "department__department_name",
+                "position_id",
+                "position__title",
+                "openings",
+                "recruiter_id",
+                "recruiter__first_name",
+                "recruiter__last_name",
+                "status",
+                "opened_at",
+                "closed_at",
+                "description",
+                "created_at",
+                "applicants_count",
+            ).order_by("-created_at", "-job_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                jobs, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddRecruitmentJobSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        job = serializer.save()
+
+        return Response(
+            {
+                "message": "Recruitment job added successfully.",
+                "job_id": job.job_id,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    def _get_job(self, request):
+        """Read job_id from the body and return (job, None) or (None, error_response)."""
+        job_id = request.data.get("job_id")
+
+        if not job_id:
+            return None, Response(
+                {"error": "Recruitment job ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not is_valid_id(job_id):
+            return None, Response(
+                {"error": "Invalid recruitment job ID."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            return RecruitmentJob.objects.get(job_id=job_id), None
+        except RecruitmentJob.DoesNotExist:
+            return None, Response(
+                {"error": "Recruitment job not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+    def patch(self, request):
+        job, error = self._get_job(request)
+        if error:
+            return error
+
+        serializer = UpdateRecruitmentJobSerializer(
+            job,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Recruitment job updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        job, error = self._get_job(request)
+        if error:
+            return error
+
+        try:
+            job.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This job has applicants. "
+                    "Close or cancel it instead of deleting."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Recruitment job deleted successfully."},
             status=status.HTTP_200_OK,
         )

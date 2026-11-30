@@ -15,6 +15,7 @@ from .models import (
     LeaveRequest,
     Appraisal,
     Payroll,
+    RecruitmentJob,
     
 )
 import os
@@ -1001,3 +1002,142 @@ class UpdatePayrollSerializer(serializers.ModelSerializer):
         instance.save(update_fields=["net_pay"])
 
         return instance
+
+
+# ==============================
+# Recruitment Job Serializers
+# ==============================
+
+class RecruitmentJobValidationMixin:
+    """Shared validation for Add/Update RecruitmentJob serializers.
+    On update, missing values fall back to the current instance."""
+
+    def _current(self, attrs, field):
+        if field in attrs:
+            return attrs[field]
+        return getattr(self.instance, field, None) if self.instance else None
+
+    def validate_title(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Title cannot be empty.")
+        return value
+
+    def validate_openings(self, value):
+        if value < 1:
+            raise serializers.ValidationError("Openings must be at least 1.")
+        return value
+
+    def validate(self, attrs):
+        from django.utils import timezone
+
+        # Cancelled jobs are final; they cannot be reopened or changed to another status.
+        if (
+            self.instance
+            and self.instance.status == RecruitmentJob.JobStatus.CANCELLED
+            and attrs.get("status", RecruitmentJob.JobStatus.CANCELLED)
+            != RecruitmentJob.JobStatus.CANCELLED
+        ):
+            raise serializers.ValidationError({
+                "status": "A cancelled job cannot be reopened."
+            })
+
+        # Department / position consistency
+        position = self._current(attrs, "position")
+        department = self._current(attrs, "department")
+
+        if position and position.department_id:
+            # If department wasn't sent (or is empty), take it from the position.
+            if "department" not in attrs or department is None:
+                attrs["department"] = position.department
+            elif department.pk != position.department_id:
+                raise serializers.ValidationError({
+                    "position_id": "This job position does not belong to the selected department."
+                })
+
+        # Automatically set the open/close dates from the status
+        status_value = self._current(attrs, "status")
+        today = timezone.localdate()
+
+        if status_value == RecruitmentJob.JobStatus.OPEN and not self._current(attrs, "opened_at"):
+            attrs["opened_at"] = today
+
+        if status_value in (
+            RecruitmentJob.JobStatus.CLOSED,
+            RecruitmentJob.JobStatus.CANCELLED,
+        ) and not self._current(attrs, "closed_at"):
+            attrs["closed_at"] = today
+
+        # Date order
+        opened_at = self._current(attrs, "opened_at")
+        closed_at = self._current(attrs, "closed_at")
+
+        if opened_at and closed_at and closed_at < opened_at:
+            raise serializers.ValidationError({
+                "closed_at": "Closing date cannot be before the opening date."
+            })
+
+        return attrs
+
+
+RECRUITMENT_JOB_FIELDS = [
+    "title",
+    "department_id",
+    "position_id",
+    "openings",
+    "recruiter_id",
+    "status",
+    "opened_at",
+    "closed_at",
+    "description",
+]
+
+
+class AddRecruitmentJobSerializer(RecruitmentJobValidationMixin, serializers.ModelSerializer):
+    department_id = serializers.PrimaryKeyRelatedField(
+        source="department",
+        queryset=Department.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    position_id = serializers.PrimaryKeyRelatedField(
+        source="position",
+        queryset=JobPosition.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    recruiter_id = serializers.PrimaryKeyRelatedField(
+        source="recruiter",
+        queryset=Employee.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = RecruitmentJob
+        fields = RECRUITMENT_JOB_FIELDS
+
+
+class UpdateRecruitmentJobSerializer(RecruitmentJobValidationMixin, serializers.ModelSerializer):
+    department_id = serializers.PrimaryKeyRelatedField(
+        source="department",
+        queryset=Department.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    position_id = serializers.PrimaryKeyRelatedField(
+        source="position",
+        queryset=JobPosition.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    recruiter_id = serializers.PrimaryKeyRelatedField(
+        source="recruiter",
+        queryset=Employee.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = RecruitmentJob
+        fields = RECRUITMENT_JOB_FIELDS
