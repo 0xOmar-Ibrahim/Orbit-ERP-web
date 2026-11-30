@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import "./History.css";
-import { apiRequest } from "../../../Services/api";
+import {
+  employeeIdOf,
+  hrFetchAll,
+  recordsForEmployee,
+} from "../shared/hrRequest";
 
 export default function History() {
+  const outlet = useOutletContext() || {};
+  const employeeId = employeeIdOf(outlet.user);
   const [historyList, setHistoryList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -12,16 +19,15 @@ export default function History() {
       try {
         setLoading(true);
         setError("");
+        setHistoryList([]);
 
-        // جلب سجل الأحداث مباشرة من الباك إند
-        const data = await apiRequest("/hr/employee-history/");
-        const list = Array.isArray(data)
-          ? data
-          : data.results || data.history || [];
-
-        setHistoryList(list);
+        const list = await hrFetchAll("employee-history/", {
+          employee_id: employeeId,
+        });
+        setHistoryList(recordsForEmployee(list, employeeId));
       } catch (err) {
         console.error("Failed to fetch history:", err);
+        setHistoryList([]);
         setError("Failed to load employee history records from server.");
       } finally {
         setLoading(false);
@@ -29,7 +35,7 @@ export default function History() {
     }
 
     fetchHistory();
-  }, []);
+  }, [employeeId]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "—";

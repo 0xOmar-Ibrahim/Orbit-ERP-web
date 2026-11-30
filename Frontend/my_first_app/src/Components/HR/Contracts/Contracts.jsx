@@ -17,7 +17,7 @@ import {
   statusTone,
 } from "./contractUtils";
 
-/** Contracts tab of the employee profile — the signed-in employee's employment agreements */
+/** Contracts tab of the selected employee's profile. */
 export default function Contracts() {
   const outlet = useOutletContext() || {};
   const user = outlet.user;
@@ -66,7 +66,7 @@ export default function Contracts() {
     load();
   };
 
-  const pageError = user && !employeeId ? "Couldn't identify the signed-in employee." : error;
+  const pageError = user && !employeeId ? "Couldn't identify the selected employee." : error;
 
   return (
     <div className="att-page">

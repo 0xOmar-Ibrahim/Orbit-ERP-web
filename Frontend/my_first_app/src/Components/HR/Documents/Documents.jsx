@@ -1,6 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import "./Documents.css";
-import { apiRequest } from "../../../Services/api";
+import {
+  employeeIdOf,
+  hrFetchAll,
+  recordsForEmployee,
+} from "../shared/hrRequest";
 
 const ALLOWED_TYPES = [
   "application/pdf",
@@ -21,10 +26,11 @@ const DOCUMENT_TYPE_CHOICES = [
 ];
 
 export default function Documents() {
+  const outlet = useOutletContext() || {};
+  const employeeId = employeeIdOf(outlet.user);
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
-  const [currentEmployeeId, setCurrentEmployeeId] = useState(null);
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,42 +43,28 @@ export default function Documents() {
 
   const fileRef = useRef(null);
 
-  // جلب المستندات والمستخدم الحالي من الباك إند عند فتح الصفحة
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     try {
       setLoading(true);
       setFetchError("");
+      setDocuments([]);
 
-      const [docsData, userData] = await Promise.allSettled([
-        apiRequest("/hr/documents/"),
-        apiRequest("/auth/me/"),
-      ]);
-
-      if (docsData.status === "fulfilled") {
-        const data = docsData.value;
-        const list = Array.isArray(data) ? data : data.results || data.documents || [];
-        setDocuments(list);
-      } else {
-        setFetchError("Failed to load documents from server.");
-      }
-
-      if (userData.status === "fulfilled" && userData.value) {
-        const res = userData.value;
-        const u = res.user || res.employee || res;
-        const empId = u.id || u.employee_id || 33;
-        setCurrentEmployeeId(empId);
-      }
+      const list = await hrFetchAll("documents/", {
+        employee_id: employeeId,
+      });
+      setDocuments(recordsForEmployee(list, employeeId));
     } catch (err) {
       console.error("Failed to fetch documents:", err);
+      setDocuments([]);
       setFetchError("Failed to load documents from server.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [employeeId]);
 
   useEffect(() => {
     fetchDocuments();
-  }, []);
+  }, [fetchDocuments]);
 
   const resetForm = () => {
     setDocumentType("");
@@ -149,6 +141,10 @@ export default function Documents() {
       newErrors.file = "Please choose a document file.";
     }
 
+    if (!employeeId) {
+      newErrors.submit = "Couldn't identify the selected employee.";
+    }
+
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) return;
@@ -156,21 +152,8 @@ export default function Documents() {
     try {
       setIsSubmitting(true);
 
-      // التأكد من وجود employee_id (حسابك الحالي ID = 33)
-      let empId = currentEmployeeId;
-      if (!empId) {
-        try {
-          const userRes = await apiRequest("/auth/me/");
-          const u = userRes.user || userRes.employee || userRes;
-          empId = u.id || u.employee_id || 33;
-          setCurrentEmployeeId(empId);
-        } catch {
-          empId = 33; // Fallback للحساب الحالي المسجل
-        }
-      }
-
       const formData = new FormData();
-      formData.append("employee_id", empId);
+      formData.append("employee_id", employeeId);
       formData.append("document_type", documentType);
       formData.append("document_name", documentName.trim());
       
@@ -263,6 +246,7 @@ export default function Documents() {
           type="button"
           className="hr-upload-btn"
           onClick={() => setUploadOpen(true)}
+          disabled={!employeeId}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 16V4" />

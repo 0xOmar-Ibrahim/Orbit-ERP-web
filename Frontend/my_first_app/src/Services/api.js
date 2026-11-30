@@ -1,6 +1,35 @@
 
 const API_BASE_URL = "http://localhost:8000/api";
 
+function formatApiError(data, status) {
+  const formatValue = (value) => {
+    if (Array.isArray(value)) return value.map(formatValue).join(", ");
+    if (value && typeof value === "object") {
+      return Object.values(value).map(formatValue).join(", ");
+    }
+    return String(value);
+  };
+
+  if (data && typeof data === "object") {
+    const message = data.detail || data.error || data.message;
+    const fieldErrors = Object.entries(data)
+      .filter(([field]) => !["detail", "error", "message"].includes(field))
+      .map(([field, value]) => `${field}: ${formatValue(value)}`)
+      .filter((entry) => !entry.endsWith(": "));
+
+    const details = [
+      message ? formatValue(message) : "",
+      ...fieldErrors,
+    ].filter(Boolean);
+
+    if (details.length) return `${details.join(" ")} (HTTP ${status})`;
+  } else if (typeof data === "string" && data.trim()) {
+    return `${data} (HTTP ${status})`;
+  }
+
+  return `Request failed. Please try again. (HTTP ${status})`;
+}
+
 // A shared function for sending API requests
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("access_token");
@@ -35,11 +64,7 @@ if (token && endpoint !== "/auth/login/") {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(
-      data.detail ||
-      data.error ||
-      "Request failed. Please try again."
-    );
+    const error = new Error(formatApiError(data, response.status));
 
     error.status = response.status;
     throw error;

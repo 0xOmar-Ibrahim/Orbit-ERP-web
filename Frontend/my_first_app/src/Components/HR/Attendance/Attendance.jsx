@@ -192,7 +192,7 @@ export default function Attendance() {
     loadRecords({ keepMonth: true });
   };
 
-  const pageError = !employeeId && user ? "Couldn't identify the signed-in employee." : error;
+  const pageError = !employeeId && user ? "Couldn't identify the selected employee." : error;
 
   return (
     <div className="att-page">

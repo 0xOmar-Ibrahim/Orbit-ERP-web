@@ -39,6 +39,11 @@ const ROLE_OPTIONS = [
   { value: "7", label: "Inventory Specialist" },
 ];
 
+const FALLBACK_BRANCH_OPTIONS = [
+  { value: "1", label: "Branch 1" },
+  { value: "2", label: "Branch 2" },
+];
+
 const EMPTY_DETAILS = {
   first_name: "",
   last_name: "",
@@ -69,7 +74,14 @@ function displayName(first, last, fallback = "") {
 function listFrom(payload) {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
-  return payload.results || payload.employees || payload.contracts || [];
+  return (
+    payload.results ||
+    payload.employees ||
+    payload.contracts ||
+    payload.departments ||
+    payload.positions ||
+    []
+  );
 }
 
 function idValue(value) {
@@ -77,12 +89,17 @@ function idValue(value) {
 }
 
 function mapEmployee(emp, fallbackUser = {}) {
-  const roleId = emp.role_id ?? fallbackUser.role ?? "";
   const roleName =
     emp.role__role_name ||
     emp.role_name ||
     fallbackUser.role_name ||
-    ROLE_OPTIONS.find((option) => option.value === idValue(roleId))?.label ||
+    "";
+  const roleId =
+    emp.role_id ??
+    ROLE_OPTIONS.find(
+      (option) => option.label.toLowerCase() === roleName.toLowerCase()
+    )?.value ??
+    fallbackUser.role ??
     "";
 
   return {
@@ -111,21 +128,28 @@ function mapEmployee(emp, fallbackUser = {}) {
   };
 }
 
-async function loadEmployeeDirectory() {
-  const employees = [];
+async function loadAllPages(endpoint) {
+  const rows = [];
   let page = 1;
   let hasNextPage = true;
 
   while (hasNextPage) {
+    const separator = endpoint.includes("?") ? "&" : "?";
     const response = await apiRequest(
-      `/auth/employee/?page_size=100&page=${page}`
+      `${endpoint}${separator}page_size=100&page=${page}`
     );
-    employees.push(...listFrom(response));
-    hasNextPage = Boolean(response.next);
+    const pageRows = listFrom(response);
+    rows.push(...pageRows);
+    hasNextPage = !Array.isArray(response) && Boolean(response.next);
     page += 1;
+    if (!pageRows.length) hasNextPage = false;
   }
 
-  return employees;
+  return rows;
+}
+
+async function loadEmployeeDirectory() {
+  return loadAllPages("/auth/employee/");
 }
 
 function optionsFromRows(rows, idKey, labelForRow) {
@@ -155,7 +179,7 @@ function SelectField({ label, value, options, onChange }) {
     <label className="hr-modal-field">
       <span>{label}</span>
       <select value={value} onChange={onChange}>
-        <option value="">—</option>
+        <option value="">Choose {label}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -193,6 +217,7 @@ export default function HR() {
   const [user, setUser] = useState(null);
   const [hasRunningContract, setHasRunningContract] = useState(false);
   const [formError, setFormError] = useState("");
+  const [formSuccess, setFormSuccess] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -213,6 +238,8 @@ export default function HR() {
           contractsRes,
           directoryRes,
           schedulesRes,
+          departmentsRes,
+          positionsRes,
         ] = await Promise.allSettled([
           empId
             ? apiRequest(`/auth/employee/?employee_id=${encodeURIComponent(empId)}&page_size=1`)
@@ -220,6 +247,8 @@ export default function HR() {
           apiRequest("/hr/contracts/"),
           loadEmployeeDirectory(),
           apiRequest("/hr/work-schedules/?page_size=100"),
+          loadAllPages("/hr/departments/"),
+          loadAllPages("/hr/job-positions/"),
         ]);
 
         const employeeList =
@@ -250,13 +279,30 @@ export default function HR() {
           schedulesRes.status === "fulfilled"
             ? listFrom(schedulesRes.value)
             : [];
+        const departments =
+          departmentsRes.status === "fulfilled" ? departmentsRes.value : [];
+        const positions =
+          positionsRes.status === "fulfilled" ? positionsRes.value : [];
         const managerName = (item) =>
           displayName(item.first_name, item.last_name, item.employee_code || "");
+        const branchOptionsFromEmployees = optionsFromRows(
+          directory,
+          "branch_id",
+          (item) =>
+            item.branch_name ||
+            item.branch__branch_name ||
+            (item.branch_id ? `Branch ${item.branch_id}` : "")
+        );
+        const branchOptions = Array.from(
+          new Map(
+            [...FALLBACK_BRANCH_OPTIONS, ...branchOptionsFromEmployees].map(
+              (option) => [option.value, option]
+            )
+          ).values()
+        );
         setRelatedOptions({
           departments: includeCurrentOption(
-            optionsFromRows(directory, "department_id", (item) =>
-              item.department_name || item.department__department_name
-            ),
+            optionsFromRows(departments, "department_id", (item) => item.department_name),
             mappedEmployee.department_id,
             mappedEmployee.department
           ),
@@ -266,9 +312,7 @@ export default function HR() {
             mappedEmployee.manager
           ),
           positions: includeCurrentOption(
-            optionsFromRows(directory, "position_id", (item) =>
-              item.position_title || item.position__title
-            ),
+            optionsFromRows(positions, "position_id", (item) => item.title),
             mappedEmployee.position_id,
             mappedEmployee.position
           ),
@@ -278,9 +322,7 @@ export default function HR() {
             mappedEmployee.schedule
           ),
           branches: includeCurrentOption(
-            optionsFromRows(directory, "branch_id", (item) =>
-              item.branch_name || item.branch__branch_name
-            ),
+            branchOptions,
             mappedEmployee.branch_id,
             mappedEmployee.branch
           ),
@@ -292,6 +334,12 @@ export default function HR() {
         }
         if (schedulesRes.status === "rejected") {
           referenceErrors.push("work schedules");
+        }
+        if (departmentsRes.status === "rejected") {
+          referenceErrors.push("departments");
+        }
+        if (positionsRes.status === "rejected") {
+          referenceErrors.push("job positions");
         }
         setReferenceDataError(
           referenceErrors.length
@@ -343,6 +391,20 @@ export default function HR() {
     };
   }, [details]);
 
+  const selectedEmployee = useMemo(() => {
+    if (employeeId && !/^\d+$/.test(employeeId)) return null;
+
+    const selectedId = employeeId || user?.employee_id || user?.id;
+    if (!selectedId || (!user && !details)) return null;
+
+    return {
+      ...(user || {}),
+      ...(details || {}),
+      id: selectedId,
+      employee_id: selectedId,
+    };
+  }, [details, employeeId, user]);
+
   const updateDraft = (field, value) => {
     setDraft((current) => ({ ...current, [field]: value }));
   };
@@ -392,6 +454,7 @@ export default function HR() {
   const openEditor = () => {
     setDraft(details || EMPTY_DETAILS);
     setFormError("");
+    setFormSuccess("");
     setEditing(true);
   };
 
@@ -416,6 +479,7 @@ export default function HR() {
     try {
       setIsSaving(true);
       setFormError("");
+      setFormSuccess("");
 
       const next = {
         ...details,
@@ -457,30 +521,55 @@ export default function HR() {
           )?.label || "",
       };
 
+      const payload = { employee_code: details.employee_code };
+      const updates = {
+        first_name: [details.first_name, next.first_name],
+        last_name: [details.last_name, next.last_name],
+        role: [details.role_id, Number(next.role_id)],
+        phone: [details.phone, next.phone],
+        work_email: [details.work_email, next.work_email],
+        address: [details.address, next.address],
+        employment_status: [details.employment_status, next.employment_status],
+        employment_type: [details.employment_type, next.employment_type],
+        department_id: [
+          details.department_id,
+          next.department_id ? Number(next.department_id) : null,
+        ],
+        manager_id: [
+          details.manager_id,
+          next.manager_id ? Number(next.manager_id) : null,
+        ],
+        position_id: [
+          details.position_id,
+          next.position_id ? Number(next.position_id) : null,
+        ],
+        schedule_id: [
+          details.schedule_id,
+          next.schedule_id ? Number(next.schedule_id) : null,
+        ],
+        branch_id: [
+          details.branch_id,
+          next.branch_id ? Number(next.branch_id) : null,
+        ],
+      };
+
+      Object.entries(updates).forEach(([field, [previous, value]]) => {
+        if (idValue(previous) !== idValue(value)) {
+          payload[field] = value;
+        }
+      });
+
       await apiRequest("/auth/employee/", {
         method: "PATCH",
-        body: JSON.stringify({
-          employee_code: details.employee_code,
-          first_name: next.first_name,
-          last_name: next.last_name,
-          role: Number(next.role_id),
-          phone: next.phone,
-          work_email: next.work_email,
-          address: next.address,
-          employment_status: next.employment_status,
-          employment_type: next.employment_type,
-          department_id: next.department_id ? Number(next.department_id) : null,
-          manager_id: next.manager_id ? Number(next.manager_id) : null,
-          position_id: next.position_id ? Number(next.position_id) : null,
-          schedule_id: next.schedule_id ? Number(next.schedule_id) : null,
-          branch_id: next.branch_id ? Number(next.branch_id) : null,
-        }),
+        body: JSON.stringify(payload),
       });
 
       setDetails(next);
-      setEditing(false);
+      setDraft(next);
+      setFormSuccess("Changes saved successfully.");
     } catch (err) {
       console.error("Error saving profile:", err);
+      setFormSuccess("");
       setFormError(err.message || "Failed to update profile on server.");
     } finally {
       setIsSaving(false);
@@ -603,7 +692,7 @@ export default function HR() {
           </nav>
 
           <div className="hr-tab-panel">
-            <Outlet context={{ profile, loading, user }} />
+            <Outlet context={{ profile, loading, user: selectedEmployee }} />
           </div>
         </>
       ) : (
@@ -621,6 +710,9 @@ export default function HR() {
           <form
             className="hr-modal"
             onClick={(event) => event.stopPropagation()}
+            onChange={() => {
+              if (formSuccess) setFormSuccess("");
+            }}
             onSubmit={saveProfile}
           >
             <div className="hr-modal-head">
@@ -794,6 +886,12 @@ export default function HR() {
 
             {formError && (
               <p className="hr-form-error">{formError}</p>
+            )}
+
+            {formSuccess && (
+              <p className="hr-form-success" role="status">
+                {formSuccess}
+              </p>
             )}
 
             <div className="hr-modal-actions">

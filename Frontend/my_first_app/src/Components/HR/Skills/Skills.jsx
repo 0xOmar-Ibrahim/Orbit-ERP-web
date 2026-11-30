@@ -8,7 +8,7 @@ import { Empty, ErrorBanner, Loading, SectionHeading } from "../shared/HrStates"
 import { employeeIdOf, fullName, hrFetchAll, hrRequest } from "../shared/hrRequest";
 import { levelLabel, levelPercent, yearsLabel } from "./skillUtils";
 
-/** Skills tab of the employee profile — the signed-in employee's skills */
+/** Skills tab of the selected employee's profile. */
 export default function Skills() {
   const outlet = useOutletContext() || {};
   const user = outlet.user;
@@ -69,7 +69,7 @@ export default function Skills() {
     load();
   };
 
-  const pageError = user && !employeeId ? "Couldn't identify the signed-in employee." : error;
+  const pageError = user && !employeeId ? "Couldn't identify the selected employee." : error;
 
   return (
     <div className="att-page">

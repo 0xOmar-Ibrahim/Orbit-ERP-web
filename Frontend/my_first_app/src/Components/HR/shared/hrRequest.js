@@ -72,8 +72,27 @@ export async function hrFetchAll(path, query = {}) {
   return rows;
 }
 
-/** The signed-in employee from the HR page's outlet context */
+/** The selected employee from the HR page's outlet context */
 export const employeeIdOf = (user) => user?.employee_id ?? user?.id ?? null;
 
 export const fullName = (user) =>
   user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.code || "Employee" : "Employee";
+
+export const recordsForEmployee = (records, employeeId) => {
+  if (!employeeId) return [];
+
+  return records.filter((record) => {
+    const employee = record?.employee;
+    const recordEmployeeId =
+      record?.employee_id ??
+      record?.employee__employee_id ??
+      (employee && typeof employee === "object"
+        ? employee.employee_id ?? employee.id
+        : employee);
+
+    return (
+      recordEmployeeId != null &&
+      String(recordEmployeeId) === String(employeeId)
+    );
+  });
+};

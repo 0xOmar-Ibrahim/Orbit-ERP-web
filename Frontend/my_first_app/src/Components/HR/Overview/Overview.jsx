@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import "./Overview.css";
-import { apiRequest } from "../../../Services/api";
+import {
+  employeeIdOf,
+  hrFetchAll,
+  recordsForEmployee,
+} from "../shared/hrRequest";
 
 function BriefcaseIcon() {
   return (
@@ -43,9 +47,10 @@ function SearchIcon() {
 }
 
 export default function Overview() {
+  const outlet = useOutletContext() || {};
+  const employeeId = employeeIdOf(outlet.user);
   const [contractsList, setContractsList] = useState([]);
   const [documentsList, setDocumentsList] = useState([]);
-  const [skillsList, setSkillsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [contractQuery, setContractQuery] = useState("");
 
@@ -53,29 +58,23 @@ export default function Overview() {
     async function fetchOverviewData() {
       try {
         setLoading(true);
-        const [contractsRes, docsRes, skillsRes] = await Promise.allSettled([
-          apiRequest("/hr/contracts/"),
-          apiRequest("/hr/documents/"),
-          apiRequest("/hr/employee-skills/"),
+        setContractsList([]);
+        setDocumentsList([]);
+        const [contractsRes, docsRes] = await Promise.allSettled([
+          hrFetchAll("contracts/", { employee_id: employeeId }),
+          hrFetchAll("documents/", { employee_id: employeeId }),
         ]);
 
         if (contractsRes.status === "fulfilled") {
-          const c = contractsRes.value;
           setContractsList(
-            Array.isArray(c) ? c : c.results || c.contracts || []
+            recordsForEmployee(contractsRes.value, employeeId)
           );
         }
 
         if (docsRes.status === "fulfilled") {
-          const d = docsRes.value;
           setDocumentsList(
-            Array.isArray(d) ? d : d.results || d.documents || []
+            recordsForEmployee(docsRes.value, employeeId)
           );
-        }
-
-        if (skillsRes.status === "fulfilled") {
-          const s = skillsRes.value;
-          setSkillsList(Array.isArray(s) ? s : s.results || s.skills || []);
         }
       } catch (err) {
         console.error("Overview data fetch failed:", err);
@@ -85,7 +84,7 @@ export default function Overview() {
     }
 
     fetchOverviewData();
-  }, []);
+  }, [employeeId]);
 
   const current = contractsList.find((item) => {
     const s = (item.status || "").toLowerCase();
