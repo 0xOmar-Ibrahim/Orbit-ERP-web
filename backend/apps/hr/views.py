@@ -34,6 +34,10 @@ from .models import (
     PublicHoliday,
     LeaveType,
     LeaveRequest,
+    JobPosition,
+    Department,
+    Payroll,
+    Appraisal
 )
 from . import leave as leave_logic
 from .leave import project_to_year
@@ -64,6 +68,14 @@ from .serializers import (
     UpdatePublicHolidaySerializer,
     AddLeaveRequestSerializer,
     UpdateLeaveRequestSerializer,
+    AddDepartmentSerializer,
+    AddJobPositionSerializer,
+    UpdateDepartmentSerializer,
+    UpdateJobPositionSerializer,
+    AddAppraisalSerializer,
+    AddPayrollSerializer,
+    UpdateAppraisalSerializer,
+    UpdatePayrollSerializer
 )
 
 class SkillCategoryManagement(APIView):
@@ -2037,4 +2049,548 @@ class LeaveRequestManagement(APIView):
 
         return Response(
             {"message": "Leave request deleted successfully."}
+        )
+
+class DepartmentManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "department_id",
+            "department_name",
+            "parent_department_id",
+            "manager_id",
+            "active",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            departments = Department.objects.values(
+                "department_id",
+                "department_name",
+                "description",
+                "parent_department_id",
+                "manager_id",
+                "active",
+                "created_at",
+                "updated_at",
+            ).filter(**filters).order_by("department_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                departments, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddDepartmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Department added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        department_id = request.data.get("department_id")
+
+        if not department_id:
+            return Response(
+                {"error": "Department ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            department = Department.objects.get(
+                department_id=department_id
+            )
+        except Department.DoesNotExist:
+            return Response(
+                {"error": "Department not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateDepartmentSerializer(
+            department,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Department updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        department_id = request.data.get("department_id")
+
+        if not department_id:
+            return Response(
+                {"error": "Department ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            department = Department.objects.get(
+                department_id=department_id
+            )
+        except Department.DoesNotExist:
+            return Response(
+                {"error": "Department not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            department.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This department is referenced by other records. "
+                    "Reassign those records before deleting the department."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Department deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+class JobPositionManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "position_id",
+            "title",
+            "department_id",
+            "expected_employee_count",
+            "active",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            positions = JobPosition.objects.values(
+                "position_id",
+                "title",
+                "department_id",
+                "description",
+                "expected_employee_count",
+                "active",
+                "created_at",
+                "updated_at",
+            ).filter(**filters).order_by("position_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                positions, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddJobPositionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Job position added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        position_id = request.data.get("position_id")
+
+        if not position_id:
+            return Response(
+                {"error": "Job position ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            position = JobPosition.objects.get(
+                position_id=position_id
+            )
+        except JobPosition.DoesNotExist:
+            return Response(
+                {"error": "Job position not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateJobPositionSerializer(
+            position,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            {"message": "Job position updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        position_id = request.data.get("position_id")
+
+        if not position_id:
+            return Response(
+                {"error": "Job position ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            position = JobPosition.objects.get(
+                position_id=position_id
+            )
+        except JobPosition.DoesNotExist:
+            return Response(
+                {"error": "Job position not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            position.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This job position is assigned to employees. "
+                    "Reassign those employees before deleting the position."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Job position deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+class AppraisalManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "appraisal_id",
+            "employee_id",
+            "reviewer_id",
+            "period_start",
+            "period_end",
+            "status",
+            "rating",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            appraisals = Appraisal.objects.values(
+                "appraisal_id",
+                "employee_id",
+                "reviewer_id",
+                "period_start",
+                "period_end",
+                "employee_feedback",
+                "manager_feedback",
+                "rating",
+                "status",
+                "goals",
+                "created_at",
+            ).filter(**filters).order_by("appraisal_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                appraisals, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddAppraisalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "An appraisal already exists for this employee "
+                    "and review period, or the submitted data violates a database constraint."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        appraisal_id = request.data.get("appraisal_id")
+
+        if not appraisal_id:
+            return Response(
+                {"error": "Appraisal ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            appraisal = Appraisal.objects.get(
+                appraisal_id=appraisal_id
+            )
+        except Appraisal.DoesNotExist:
+            return Response(
+                {"error": "Appraisal not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdateAppraisalSerializer(
+            appraisal,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "The appraisal violates a database constraint "
+                    "or duplicates an existing review period."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        appraisal_id = request.data.get("appraisal_id")
+
+        if not appraisal_id:
+            return Response(
+                {"error": "Appraisal ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            appraisal = Appraisal.objects.get(
+                appraisal_id=appraisal_id
+            )
+        except Appraisal.DoesNotExist:
+            return Response(
+                {"error": "Appraisal not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            appraisal.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This appraisal is referenced by other records "
+                    "and cannot be deleted."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Appraisal deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+class PayrollManagement(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get(self, request):
+        request_parameters = request.query_params
+
+        allowed_filters = {
+            "payroll_id",
+            "employee_id",
+            "contract_id",
+            "period_start",
+            "period_end",
+            "status",
+            "currency",
+            "payment_date",
+        }
+
+        filters = {
+            field: value
+            for field, value in request_parameters.items()
+            if field in allowed_filters and value
+        }
+
+        try:
+            payrolls = Payroll.objects.values(
+                "payroll_id",
+                "employee_id",
+                "contract_id",
+                "period_start",
+                "period_end",
+                "base_salary",
+                "allowances",
+                "deductions",
+                "net_pay",
+                "currency",
+                "status",
+                "payment_date",
+                "created_at",
+            ).filter(**filters).order_by("payroll_id")
+
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(
+                payrolls, request, view=self
+            )
+
+            return paginator.get_paginated_response(page)
+
+        except Exception:
+            return Response(
+                {"error": "Invalid data entered."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def post(self, request):
+        serializer = AddPayrollSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "A payroll record already exists for this employee "
+                    "and pay period, or the submitted data violates a database constraint."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll added successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        payroll_id = request.data.get("payroll_id")
+
+        if not payroll_id:
+            return Response(
+                {"error": "Payroll ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            payroll = Payroll.objects.get(
+                payroll_id=payroll_id
+            )
+        except Payroll.DoesNotExist:
+            return Response(
+                {"error": "Payroll not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = UpdatePayrollSerializer(
+            payroll,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {
+                    "error": "The payroll violates a database constraint "
+                    "or duplicates an existing pay period."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll updated successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        payroll_id = request.data.get("payroll_id")
+
+        if not payroll_id:
+            return Response(
+                {"error": "Payroll ID is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            payroll = Payroll.objects.get(
+                payroll_id=payroll_id
+            )
+        except Payroll.DoesNotExist:
+            return Response(
+                {"error": "Payroll not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            payroll.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "This payroll record is referenced by other records "
+                    "and cannot be deleted."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Payroll deleted successfully."},
+            status=status.HTTP_200_OK,
         )

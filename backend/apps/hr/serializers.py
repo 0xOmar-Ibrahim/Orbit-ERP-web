@@ -13,6 +13,9 @@ from .models import (
     PublicHoliday,
     LeaveType,
     LeaveRequest,
+    Appraisal,
+    Payroll,
+    
 )
 import os
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -664,3 +667,337 @@ class UpdateLeaveRequestSerializer(serializers.ModelSerializer):
         )
 
         return attrs
+
+class AddDepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = [
+            "department_name",
+            "description",
+            "parent_department",
+            "manager",
+            "active",
+        ]
+
+    def validate_department_name(self, value):
+        return value.strip()
+
+    def validate(self, attrs):
+        parent = attrs.get("parent_department")
+
+        if parent and parent.pk == getattr(self.instance, "pk", None):
+            raise serializers.ValidationError(
+                {"parent_department": "A department cannot be its own parent."}
+            )
+
+        return attrs
+
+
+class UpdateDepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = [
+            "department_name",
+            "description",
+            "parent_department",
+            "manager",
+            "active",
+        ]
+
+    def validate_department_name(self, value):
+        return value.strip()
+
+    def validate(self, attrs):
+        parent = attrs.get(
+            "parent_department",
+            self.instance.parent_department
+        )
+
+        current = parent
+        visited = set()
+
+        while current:
+            if current.pk == self.instance.pk:
+                raise serializers.ValidationError({
+                    "parent_department":
+                        "Circular department hierarchy is not allowed."
+                })
+
+            if current.pk in visited:
+                raise serializers.ValidationError({
+                    "parent_department":
+                        "Invalid department hierarchy."
+                })
+
+            visited.add(current.pk)
+            current = current.parent_department
+
+        return attrs
+
+class AddJobPositionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = JobPosition
+        fields = [
+            "title",
+            "department",
+            "description",
+            "expected_employee_count",
+            "active",
+        ]
+
+    def validate_title(self, value):
+        return value.strip()
+
+    def validate_expected_employee_count(self, value):
+        if value < 1:
+            raise serializers.ValidationError(
+                "Expected employee count must be at least 1."
+            )
+        return value
+
+
+class UpdateJobPositionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = JobPosition
+        fields = [
+            "title",
+            "department",
+            "description",
+            "expected_employee_count",
+            "active",
+        ]
+
+    def validate_title(self, value):
+        return value.strip()
+
+    def validate_expected_employee_count(self, value):
+        if value < 1:
+            raise serializers.ValidationError(
+                "Expected employee count must be at least 1."
+            )
+        return value
+class AddAppraisalSerializer(serializers.ModelSerializer):
+    employee_id = serializers.PrimaryKeyRelatedField(
+        source="employee",
+        queryset=Employee.objects.all()
+    )
+
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        source="reviewer",
+        queryset=Employee.objects.all()
+    )
+
+    class Meta:
+        model = Appraisal
+        fields = [
+            "employee_id",
+            "reviewer_id",
+            "period_start",
+            "period_end",
+            "employee_feedback",
+            "manager_feedback",
+            "rating",
+            "status",
+            "goals",
+        ]
+
+    def validate(self, attrs):
+        if attrs["employee"] == attrs["reviewer"]:
+            raise serializers.ValidationError({
+                "reviewer_id": "An employee cannot review themselves."
+            })
+
+        if attrs["period_end"] <= attrs["period_start"]:
+            raise serializers.ValidationError({
+                "period_end": "Period end must be after period start."
+            })
+
+        return attrs
+
+
+class UpdateAppraisalSerializer(serializers.ModelSerializer):
+    employee_id = serializers.PrimaryKeyRelatedField(
+        source="employee",
+        queryset=Employee.objects.all(),
+        required=False
+    )
+
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        source="reviewer",
+        queryset=Employee.objects.all(),
+        required=False
+    )
+
+    class Meta:
+        model = Appraisal
+        fields = [
+            "employee_id",
+            "reviewer_id",
+            "period_start",
+            "period_end",
+            "employee_feedback",
+            "manager_feedback",
+            "rating",
+            "status",
+            "goals",
+        ]
+
+    def validate(self, attrs):
+        employee = attrs.get("employee", self.instance.employee)
+        reviewer = attrs.get("reviewer", self.instance.reviewer)
+
+        start = attrs.get("period_start", self.instance.period_start)
+        end = attrs.get("period_end", self.instance.period_end)
+
+        if employee == reviewer:
+            raise serializers.ValidationError({
+                "reviewer_id": "An employee cannot review themselves."
+            })
+
+        if end <= start:
+            raise serializers.ValidationError({
+                "period_end": "Period end must be after period start."
+            })
+
+        return attrs
+class AddPayrollSerializer(serializers.ModelSerializer):
+
+    employee_id = serializers.IntegerField()
+    contract_id = serializers.IntegerField(
+        required=False,
+        allow_null=True
+    )
+
+    net_pay = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True
+    )
+
+    class Meta:
+        model = Payroll
+        fields = [
+            "employee_id",
+            "contract_id",
+            "period_start",
+            "period_end",
+            "base_salary",
+            "allowances",
+            "deductions",
+            "net_pay",
+            "currency",
+            "status",
+            "payment_date",
+        ]
+
+    def validate(self, attrs):
+        period_start = attrs["period_start"]
+        period_end = attrs["period_end"]
+
+        base_salary = attrs["base_salary"]
+        allowances = attrs.get("allowances", Decimal("0"))
+        deductions = attrs.get("deductions", Decimal("0"))
+
+        if period_end <= period_start:
+            raise serializers.ValidationError({
+                "period_end": "Period end must be after period start."
+            })
+
+        if base_salary < 0 or allowances < 0 or deductions < 0:
+            raise serializers.ValidationError(
+                "Salary, allowances, and deductions cannot be negative."
+            )
+
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop("net_pay", None)
+
+        base_salary = validated_data["base_salary"]
+        allowances = validated_data.get("allowances", Decimal("0"))
+        deductions = validated_data.get("deductions", Decimal("0"))
+
+        validated_data["net_pay"] = (
+            base_salary + allowances - deductions
+        )
+
+        return super().create(validated_data)
+
+
+class UpdatePayrollSerializer(serializers.ModelSerializer):
+
+    employee_id = serializers.IntegerField(required=False)
+    contract_id = serializers.IntegerField(
+        required=False,
+        allow_null=True
+    )
+
+    net_pay = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True
+    )
+
+    class Meta:
+        model = Payroll
+        fields = [
+            "employee_id",
+            "contract_id",
+            "period_start",
+            "period_end",
+            "base_salary",
+            "allowances",
+            "deductions",
+            "net_pay",
+            "currency",
+            "status",
+            "payment_date",
+        ]
+
+    def validate(self, attrs):
+        period_start = attrs.get(
+            "period_start", self.instance.period_start
+        )
+
+        period_end = attrs.get(
+            "period_end", self.instance.period_end
+        )
+
+        base_salary = attrs.get(
+            "base_salary", self.instance.base_salary
+        )
+
+        allowances = attrs.get(
+            "allowances", self.instance.allowances
+        )
+
+        deductions = attrs.get(
+            "deductions", self.instance.deductions
+        )
+
+        if period_end <= period_start:
+            raise serializers.ValidationError({
+                "period_end": "Period end must be after period start."
+            })
+
+        if base_salary < 0 or allowances < 0 or deductions < 0:
+            raise serializers.ValidationError(
+                "Salary, allowances, and deductions cannot be negative."
+            )
+
+        return attrs
+
+    def update(self, instance, validated_data):
+        validated_data.pop("net_pay", None)
+
+        instance = super().update(instance, validated_data)
+
+        instance.net_pay = (
+            instance.base_salary
+            + instance.allowances
+            - instance.deductions
+        )
+
+        instance.save(update_fields=["net_pay"])
+
+        return instance
