@@ -40,12 +40,12 @@ const ROLE_OPTIONS = [
 ];
 
 const FALLBACK_BRANCH_OPTIONS = [
-  { value: "1", label: "Branch 1" },
-  { value: "2", label: "Branch 2" },
+  { value: "1", label: "Cairo Headquarters" },
+  { value: "2", label: "Alexandria Branch" },
 ];
 
 const EMPTY_DETAILS = {
-  first_name: "",
+  first_name: "", 
   last_name: "",
   role: "",
   role_id: "",
@@ -295,7 +295,7 @@ export default function HR() {
         );
         const branchOptions = Array.from(
           new Map(
-            [...FALLBACK_BRANCH_OPTIONS, ...branchOptionsFromEmployees].map(
+            [...branchOptionsFromEmployees, ...FALLBACK_BRANCH_OPTIONS].map(
               (option) => [option.value, option]
             )
           ).values()

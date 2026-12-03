@@ -181,8 +181,26 @@ export default function Attendance() {
   const defaultDate = todayKey();
 
   const save = async (payload, isEdit) => {
-    if (isEdit) await updateAttendance(payload);
-    else await createAttendance(payload);
+    const duplicateMessage =
+      "You cannot record attendance twice on the same day.";
+
+    if (
+      !isEdit &&
+      records.some((r) => r.attendance_date === payload.attendance_date)
+    ) {
+      throw new Error(duplicateMessage);
+    }
+
+    try {
+      if (isEdit) await updateAttendance(payload);
+      else await createAttendance(payload);
+    } catch (err) {
+      if (/unique set|attendance_date/i.test(err?.message || "")) {
+        throw new Error(duplicateMessage);
+      }
+      throw err;
+    }
+
     setMonth(monthKeyOf(payload.attendance_date));
     loadRecords({ keepMonth: true });
   };
