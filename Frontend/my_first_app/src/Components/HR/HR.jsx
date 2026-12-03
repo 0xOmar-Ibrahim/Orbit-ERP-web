@@ -567,6 +567,10 @@ export default function HR() {
       setDetails(next);
       setDraft(next);
       setFormSuccess("Changes saved successfully.");
+      setTimeout(() => {
+        setEditing(false);
+        setFormSuccess("");
+      }, 800);
     } catch (err) {
       console.error("Error saving profile:", err);
       setFormSuccess("");
