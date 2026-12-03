@@ -22,8 +22,8 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 #  14. Skill               — needs SkillCategory                                Done (Omar)
 #  15. EmployeeSkill       — needs Employee, Skill                              Done (Omar)
 #  16. Appraisal           — needs accounts.Employee (x2)                       Done (Omar)
-#  17. RecruitmentJob      — needs Department, JobPosition, Employee            in-progress(Abdo)
-#  18. Applicant           — needs RecruitmentJob, Employee                     in-progress(Abdo)
+#  17. RecruitmentJob      — needs Department, JobPosition, Employee            Done (Abdo)
+#  18. Applicant           — needs RecruitmentJob, Employee                     Done (Abdo)
 #  19. Payroll             — needs Employee, EmploymentContract                 Done (Omar)
 # ==============================================================================
 

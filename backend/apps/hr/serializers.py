@@ -15,13 +15,15 @@ from .models import (
     LeaveRequest,
     Appraisal,
     Payroll,
+    RecruitmentJob,
+    Applicant,
     
 )
 import os
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.conf import settings
 from django.db import transaction
-from apps.helpers import save_uploaded_file, delete_stored_file, generate_unique_code
+from apps.helpers import save_uploaded_file, delete_stored_file, generate_unique_code, validate_email_regex
 from rest_framework import serializers
 from apps.accounts.models import Employee, Branch
 from apps.hr.models import Department, JobPosition, WorkSchedule
@@ -1001,3 +1003,308 @@ class UpdatePayrollSerializer(serializers.ModelSerializer):
         instance.save(update_fields=["net_pay"])
 
         return instance
+
+
+# ==============================
+# Recruitment Job Serializers
+# ==============================
+
+class RecruitmentJobValidationMixin:
+    """Shared validation for Add/Update RecruitmentJob serializers.
+    On update, missing values fall back to the current instance."""
+
+    def _current(self, attrs, field):
+        if field in attrs:
+            return attrs[field]
+        return getattr(self.instance, field, None) if self.instance else None
+
+    def validate_title(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Title cannot be empty.")
+        return value
+
+    def validate_openings(self, value):
+        if value < 1:
+            raise serializers.ValidationError("Openings must be at least 1.")
+        return value
+
+    def validate(self, attrs):
+        from django.utils import timezone
+
+        # Cancelled jobs are final; they cannot be reopened or changed to another status.
+        if (
+            self.instance
+            and self.instance.status == RecruitmentJob.JobStatus.CANCELLED
+            and attrs.get("status", RecruitmentJob.JobStatus.CANCELLED)
+            != RecruitmentJob.JobStatus.CANCELLED
+        ):
+            raise serializers.ValidationError({
+                "status": "A cancelled job cannot be reopened."
+            })
+
+        # Department / position consistency
+        position = self._current(attrs, "position")
+        department = self._current(attrs, "department")
+
+        if position and position.department_id:
+            # If department wasn't sent (or is empty), take it from the position.
+            if "department" not in attrs or department is None:
+                attrs["department"] = position.department
+            elif department.pk != position.department_id:
+                raise serializers.ValidationError({
+                    "position_id": "This job position does not belong to the selected department."
+                })
+
+        # Automatically set the open/close dates from the status
+        status_value = self._current(attrs, "status")
+        today = timezone.localdate()
+
+        if status_value == RecruitmentJob.JobStatus.OPEN and not self._current(attrs, "opened_at"):
+            attrs["opened_at"] = today
+
+        if status_value in (
+            RecruitmentJob.JobStatus.CLOSED,
+            RecruitmentJob.JobStatus.CANCELLED,
+        ) and not self._current(attrs, "closed_at"):
+            attrs["closed_at"] = today
+
+        # Date order
+        opened_at = self._current(attrs, "opened_at")
+        closed_at = self._current(attrs, "closed_at")
+
+        if opened_at and closed_at and closed_at < opened_at:
+            raise serializers.ValidationError({
+                "closed_at": "Closing date cannot be before the opening date."
+            })
+
+        return attrs
+
+
+RECRUITMENT_JOB_FIELDS = [
+    "title",
+    "department_id",
+    "position_id",
+    "openings",
+    "recruiter_id",
+    "status",
+    "opened_at",
+    "closed_at",
+    "description",
+]
+
+
+class AddRecruitmentJobSerializer(RecruitmentJobValidationMixin, serializers.ModelSerializer):
+    department_id = serializers.PrimaryKeyRelatedField(
+        source="department",
+        queryset=Department.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    position_id = serializers.PrimaryKeyRelatedField(
+        source="position",
+        queryset=JobPosition.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    recruiter_id = serializers.PrimaryKeyRelatedField(
+        source="recruiter",
+        queryset=Employee.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = RecruitmentJob
+        fields = RECRUITMENT_JOB_FIELDS
+
+
+class UpdateRecruitmentJobSerializer(RecruitmentJobValidationMixin, serializers.ModelSerializer):
+    department_id = serializers.PrimaryKeyRelatedField(
+        source="department",
+        queryset=Department.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    position_id = serializers.PrimaryKeyRelatedField(
+        source="position",
+        queryset=JobPosition.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    recruiter_id = serializers.PrimaryKeyRelatedField(
+        source="recruiter",
+        queryset=Employee.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = RecruitmentJob
+        fields = RECRUITMENT_JOB_FIELDS
+
+
+# ==========================
+# Applicant Serializers
+# ==========================
+
+APPLICANT_CV_FOLDER = "applicant_cvs"
+
+
+class ApplicantValidationMixin:
+    """Shared validation for Add/Update Applicant serializers.
+    On update, missing values fall back to the current instance."""
+
+    def _current(self, attrs, field):
+        if field in attrs:
+            return attrs[field]
+        return getattr(self.instance, field, None) if self.instance else None
+
+    def validate_first_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("First name cannot be empty.")
+        return value
+
+    def validate_last_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Last name cannot be empty.")
+        return value
+
+    def validate_stage(self, value):
+        if value == Applicant.ApplicantStage.HIRED:
+            raise serializers.ValidationError(
+                "Use /api/hr/applicants/hire/ to hire an applicant."
+            )
+        return value
+
+    def validate_job_id(self, job):
+        # Only check when the job is new or changed
+        if self.instance and job.pk == self.instance.job_id:
+            return job
+        if job.status != RecruitmentJob.JobStatus.OPEN:
+            raise serializers.ValidationError(
+                "This job is not accepting applicants."
+            )
+        return job
+
+    def validate(self, attrs):
+        if self.instance and self.instance.stage == Applicant.ApplicantStage.HIRED:
+            raise serializers.ValidationError(
+                "Hired applicants are read-only."
+            )
+
+        email = attrs.get("email")
+        if email:
+            email = email.strip().lower()
+            validate_email_regex(email)
+            attrs["email"] = email
+
+        current_email = self._current(attrs, "email")
+        job = self._current(attrs, "job")
+
+        # One application per email per job
+        if current_email and job:
+            duplicates = Applicant.objects.filter(
+                job=job,
+                email__iexact=current_email,
+            )
+            if self.instance:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+            if duplicates.exists():
+                raise serializers.ValidationError({
+                    "email": "This email has already applied to this job."
+                })
+
+        return attrs
+
+
+APPLICANT_FIELDS = [
+    "job_id",
+    "first_name",
+    "last_name",
+    "email",
+    "phone",
+    "stage",
+    "interview_date",
+    "notes",
+    "cv_file",
+]
+
+
+class AddApplicantSerializer(ApplicantValidationMixin, serializers.ModelSerializer):
+    job_id = serializers.PrimaryKeyRelatedField(
+        source="job",
+        queryset=RecruitmentJob.objects.all(),
+    )
+    cv_file = serializers.FileField(
+        write_only=True,
+        required=False,
+        validators=[validate_document_file],
+    )
+
+    class Meta:
+        model = Applicant
+        fields = APPLICANT_FIELDS
+
+    def create(self, validated_data):
+        uploaded_file = validated_data.pop("cv_file", None)
+        cv_path = (
+            save_uploaded_file(uploaded_file, APPLICANT_CV_FOLDER)
+            if uploaded_file else ""
+        )
+
+        try:
+            with transaction.atomic():
+                return Applicant.objects.create(**validated_data, cv=cv_path)
+        except Exception:
+            # Don't leave orphaned files when the DB insert fails
+            delete_stored_file(cv_path)
+            raise
+
+
+class UpdateApplicantSerializer(ApplicantValidationMixin, serializers.ModelSerializer):
+    job_id = serializers.PrimaryKeyRelatedField(
+        source="job",
+        queryset=RecruitmentJob.objects.all(),
+        required=False,
+    )
+    cv_file = serializers.FileField(
+        write_only=True,
+        required=False,
+        validators=[validate_document_file],
+    )
+    remove_cv = serializers.BooleanField(write_only=True, required=False)
+
+    class Meta:
+        model = Applicant
+        fields = APPLICANT_FIELDS + ["remove_cv"]
+
+    def update(self, instance, validated_data):
+        uploaded_file = validated_data.pop("cv_file", None)
+        remove_cv = validated_data.pop("remove_cv", False)
+        old_cv_path = instance.cv
+
+        if uploaded_file:
+            new_cv_path = save_uploaded_file(uploaded_file, APPLICANT_CV_FOLDER)
+            try:
+                with transaction.atomic():
+                    validated_data["cv"] = new_cv_path
+                    instance = super().update(instance, validated_data)
+            except Exception:
+                delete_stored_file(new_cv_path)
+                raise
+            delete_stored_file(old_cv_path)
+            return instance
+
+        if remove_cv:
+            validated_data["cv"] = ""
+
+        instance = super().update(instance, validated_data)
+
+        if remove_cv:
+            delete_stored_file(old_cv_path)
+
+        return instance
+
