@@ -22,7 +22,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.views import TokenRefreshView
 from .authentication import CookieJWTAuthentication
 from ..pagination import StandardPagination
-from apps.hr.history import snapshot_employee
+from apps.hr.history import snapshot_employee, transaction
 # Assuming the first allowed origin is your frontend URL
 FRONTEND_URL = "http://localhost:3000" 
 
