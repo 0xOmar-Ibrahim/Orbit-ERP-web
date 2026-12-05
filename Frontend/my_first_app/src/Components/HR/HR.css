@@ -482,9 +482,9 @@
 }
 
 .hr-modal-close:hover {
-  background: var(--form-accent);
+  background: rgba(37, 99, 235, 0.12);
   border-color: var(--form-accent);
-  color: #fff;
+  color: var(--form-accent);
 }
 
 
@@ -662,8 +662,9 @@
 }
 
 .hr-modal-actions .hr-modal-cancel:hover {
-  background: var(--form-input-bg);
-  border-color: var(--form-border);
+  background: rgba(37, 99, 235, 0.12);
+  border-color: var(--form-accent);
+  color: var(--form-accent);
 }
 
 .hr-modal-actions .hr-modal-save {
@@ -871,48 +872,48 @@
 .hr-back-to-directory {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 40px;
-  padding: 0 15px;
-  border: 1px solid rgba(37, 99, 235, 0.25);
-  border-radius: 10px;
-  color: #2563eb;
-  background: rgba(37, 99, 235, 0.08);
+  gap: 10px;
+  padding: 0;
+  border: none;
+  color: var(--muted-color);
+  background: transparent;
   text-decoration: none;
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.hr-back-to-directory svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.hr-back-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  background: var(--sidebar-bg);
+  font-family: Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .hr-back-to-directory:hover {
-  color: #fff;
-  background: #2563eb;
-  border-color: #2563eb;
+  color: var(--accent-color);
 }
 
-.home-page.dark-mode .hr-back-to-directory {
-  color: #60a5fa;
-  background: rgba(59, 130, 246, 0.13);
-  border-color: rgba(96, 165, 250, 0.3);
-}
-
-.home-page.dark-mode .hr-back-to-directory:hover {
-  color: #fff;
-  background: #2563eb;
-  border-color: #2563eb;
+.hr-back-to-directory:hover .hr-back-icon {
+  background: var(--hover-bg);
+  border-color: var(--accent-color);
+  transform: translateX(-2px);
 }
 
 /* Mobile */

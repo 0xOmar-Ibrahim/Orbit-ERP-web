@@ -15,6 +15,9 @@ import CRM from "./CRM/CRM";
 import AccountingFinance from "./AccountingFinance/AccountingFinance";
 
 import MainTableHR from "./HR/MainTableHR";
+import Organization from "./HR/Organization/Organization";
+import Time from "./HR/Time/Time.jsx";
+import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard.jsx";
 import HR from "./HR/HR";
 import HROverview from "./HR/Overview/Overview";
 import HRContracts from "./HR/Contracts/Contracts";
@@ -82,6 +85,15 @@ class App extends Component {
 
             {/* HR Employees Table */}
             <Route path="hr" element={<MainTableHR />} />
+            <Route
+              path="hr/organization"
+              element={<Organization />}
+            />
+            <Route path="hr/time" element={<Time />} />
+            <Route
+              path="hr/recruitment-board"
+              element={<RecruitmentBoard />}
+            />
 
             {/* Selected Employee Details and Tabs */}
             <Route path="hr/:employeeId" element={<HR />}>

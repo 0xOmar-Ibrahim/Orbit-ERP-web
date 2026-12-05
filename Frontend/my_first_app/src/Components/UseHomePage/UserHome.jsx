@@ -29,19 +29,57 @@ const UserHome = () => {
 
   const [collapsed, setCollapsed] = useState(false);
   const [crmMenuOpen, setCrmMenuOpen] = useState(
-  location.pathname.startsWith("/crm")
-);
+    location.pathname.startsWith("/crm")
+  );
+  const [hrMenuOpen, setHrMenuOpen] = useState(
+    location.pathname.startsWith("/hr")
+  );
 
-const crmSubModules = [
-  {
-    name: "View & Edit",
-    path: "/crm/view-edit",
-  },
-  {
-    name: "Dashboard",
-    path: "/crm/dashboard",
-  },
-];
+  const crmSubModules = [
+    {
+      name: "View & Edit",
+      path: "/crm/view-edit",
+    },
+    {
+      name: "Dashboard",
+      path: "/crm/dashboard",
+    },
+  ];
+
+  const hrSubModules = [
+    {
+      name: "Organization",
+      path: "/hr/organization",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 21h18" />
+          <path d="M5 21V5l7-2v18" />
+          <path d="M12 8h7v13" />
+          <path d="M8 7h1M8 11h1M8 15h1M15 11h1M15 15h1" />
+        </svg>
+      ),
+    },
+    {
+      name: "Time",
+      path: "/hr/time",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      ),
+    },
+    {
+      name: "Recruitment board",
+      path: "/hr/recruitment-board",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
+        </svg>
+      ),
+    },
+  ];
 
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("orbitLoginTheme") === "dark"
@@ -56,6 +94,12 @@ const crmSubModules = [
     location.pathname !== "/crm"
   ) {
     setCrmMenuOpen(true);
+  }
+}, [location.pathname]);
+
+ useEffect(() => {
+  if (location.pathname.startsWith("/hr") && location.pathname !== "/hr") {
+    setHrMenuOpen(true);
   }
 }, [location.pathname]);
 
@@ -282,8 +326,7 @@ const crmSubModules = [
   };
 
   const renderModule = (module) => {
-  // باقي عناصر الـ Sidebar
-  if (module.name !== "CRM") {
+  if (module.name !== "CRM" && module.name !== "HR") {
     return (
       <button
         type="button"
@@ -305,6 +348,50 @@ const crmSubModules = [
         />
         {!collapsed && <span>{module.name}</span>}
       </button>
+    );
+  }
+
+  if (module.name === "HR") {
+    return (
+      <div className="crm-module-wrapper" key={module.path}>
+        <button
+          type="button"
+          className={`module-link crm-main-link ${
+            location.pathname.startsWith("/hr") ? "active" : ""
+          }`}
+          onClick={() => {
+            navigate("/hr");
+            setHrMenuOpen((prev) => !prev);
+          }}
+          title={collapsed ? module.name : ""}
+        >
+          <img
+            src={module.icon}
+            alt=""
+            className="nav-icon"
+            aria-hidden="true"
+          />
+          {!collapsed && <span>HR</span>}
+        </button>
+
+        {hrMenuOpen && !collapsed && (
+          <div className="crm-submenu">
+            {hrSubModules.map((subModule) => (
+              <button
+                type="button"
+                key={subModule.path}
+                className={`crm-submenu-link ${
+                  location.pathname === subModule.path ? "active" : ""
+                }`}
+                onClick={() => navigate(subModule.path)}
+              >
+                {subModule.icon}
+                <span>{subModule.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     );
   }
 

@@ -597,9 +597,7 @@ export default function HR() {
   </label>
 
   <NavLink to="/hr" className="hr-back-to-directory">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
+    <span className="hr-back-icon" aria-hidden="true">«</span>
     Back to Employees
   </NavLink>
 </div>
