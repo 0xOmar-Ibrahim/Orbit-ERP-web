@@ -144,7 +144,8 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-.hr-department-field input[aria-invalid="true"] {
+.hr-department-field input[aria-invalid="true"],
+.hr-department-field select[aria-invalid="true"] {
   border-color: #dc3545;
 }
 

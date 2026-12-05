@@ -51,6 +51,8 @@ export default function AddDepartment({
   const [active, setActive] = useState(department?.active ?? true);
   const [description, setDescription] = useState(department?.description || "");
   const [nameError, setNameError] = useState("");
+  const [parentDepartmentError, setParentDepartmentError] = useState("");
+  const [managerError, setManagerError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -92,10 +94,33 @@ export default function AddDepartment({
         description: description.trim(),
       });
     } catch (error) {
-      const fieldError =
-        error.fields?.department_name || error.fields?.name;
-      if (fieldError) setNameError(fieldError);
-      setSaveError(error.message || "Unable to save department.");
+      const fields = error.fields || {};
+      const nameFieldError = fields.department_name || fields.name;
+      const parentFieldError = fields.parent_department;
+      const managerFieldError = fields.manager;
+
+      if (nameFieldError) setNameError(nameFieldError);
+      if (parentFieldError) setParentDepartmentError(parentFieldError);
+      if (managerFieldError) setManagerError(managerFieldError);
+
+      const inlineFieldNames = [
+        "department_name",
+        "name",
+        "parent_department",
+        "manager",
+      ];
+      const otherFieldErrors = Object.entries(fields)
+        .filter(([field]) => !inlineFieldNames.includes(field))
+        .map(([, message]) => message)
+        .join(" ");
+      const hasInlineFieldError =
+        nameFieldError || parentFieldError || managerFieldError;
+      setSaveError(
+        otherFieldErrors ||
+          (hasInlineFieldError
+            ? ""
+            : error.message || "Unable to save department.")
+      );
       setSaving(false);
     }
   };
@@ -165,6 +190,7 @@ export default function AddDepartment({
                 }}
                 disabled={busy}
                 placeholder="e.g. Engineering"
+                maxLength={100}
                 aria-invalid={Boolean(nameError)}
                 aria-describedby={
                   nameError ? "hr-department-name-error" : undefined
@@ -183,9 +209,16 @@ export default function AddDepartment({
                 value={parentDepartmentId}
                 onChange={(event) => {
                   setParentDepartmentId(event.target.value);
+                  setParentDepartmentError("");
                   if (saveError) setSaveError("");
                 }}
                 disabled={busy}
+                aria-invalid={Boolean(parentDepartmentError)}
+                aria-describedby={
+                  parentDepartmentError
+                    ? "hr-department-parent-error"
+                    : undefined
+                }
               >
                 <option value="">No parent (top-level)</option>
                 {departments.map((department) => (
@@ -201,6 +234,11 @@ export default function AddDepartment({
                   )
                 ))}
               </select>
+              {parentDepartmentError && (
+                <small id="hr-department-parent-error" role="alert">
+                  {parentDepartmentError}
+                </small>
+              )}
             </label>
 
             <label className="hr-department-field">
@@ -209,9 +247,14 @@ export default function AddDepartment({
                 value={managerId}
                 onChange={(event) => {
                   setManagerId(event.target.value);
+                  setManagerError("");
                   if (saveError) setSaveError("");
                 }}
                 disabled={busy}
+                aria-invalid={Boolean(managerError)}
+                aria-describedby={
+                  managerError ? "hr-department-manager-error" : undefined
+                }
               >
                 <option value="">No manager assigned</option>
                 {managers.map((manager) => (
@@ -220,6 +263,11 @@ export default function AddDepartment({
                   </option>
                 ))}
               </select>
+              {managerError && (
+                <small id="hr-department-manager-error" role="alert">
+                  {managerError}
+                </small>
+              )}
             </label>
 
             <button
