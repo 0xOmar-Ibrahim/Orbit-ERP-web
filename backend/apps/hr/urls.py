@@ -7,7 +7,21 @@ from .views import (
     EmploymentContractManagement,
     EmployeeDocumentManagement,
     EmployeeDocumentDownload,
-    EmployeeHistoryView
+    EmployeeHistoryView,
+    WorkScheduleManagement,
+    PublicHolidayManagement,
+    LeaveTypeList,
+    LeaveBalanceView,
+    LeaveRequestPreview,
+    LeaveRequestManagement,
+    DepartmentManagement,
+    JobPositionManagement,
+    AppraisalManagement,
+    PayrollManagement,
+    RecruitmentJobManagement,
+    ApplicantManagement,
+    ApplicantCVDownload,
+    ApplicantHire,
 )
 
 urlpatterns = [
@@ -51,6 +65,70 @@ urlpatterns = [
         EmployeeHistoryView.as_view(),
         name="employee-history",
     ),
-    
-
+    path(
+        "work-schedules/",
+        WorkScheduleManagement.as_view(),
+        name="work-schedules",
+    ),
+    path(
+        "public-holidays/",
+        PublicHolidayManagement.as_view(),
+        name="public-holidays",
+    ),
+    path(
+        "leave-types/",
+        LeaveTypeList.as_view(),
+        name="leave-types",
+    ),
+    path(
+        "leave-balances/",
+        LeaveBalanceView.as_view(),
+        name="leave-balances",
+    ),
+    path(
+        "leave-requests/preview/",
+        LeaveRequestPreview.as_view(),
+        name="leave-requests-preview",
+    ),
+    path(
+        "leave-requests/",
+        LeaveRequestManagement.as_view(),
+        name="leave-requests",
+    ),
+    path(
+        "departments/", 
+        DepartmentManagement.as_view()
+    ),
+    path(
+        "job-positions/",
+        JobPositionManagement.as_view()
+    ),
+    path(
+        "appraisals/",
+        AppraisalManagement.as_view()
+    ),
+    path(
+        "payrolls/", 
+        PayrollManagement.as_view()
+    ),
+    path(
+        "recruitment-jobs/",
+        RecruitmentJobManagement.as_view(),
+        name="recruitment-jobs",
+    ),
+    path(
+        "applicants/cv/",
+        ApplicantCVDownload.as_view(),
+        name="applicants-cv",
+    ),
+    path(
+        "applicants/hire/",
+        ApplicantHire.as_view(),
+        name="applicants-hire",
+    ),
+    path(
+        "applicants/",
+        ApplicantManagement.as_view(),
+        name="applicants",
+    ),
 ]
