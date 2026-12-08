@@ -15,6 +15,12 @@ import ProjectManagement from "./ProjectManagement/ProjectManagement";
 import CRM from "./CRM/CRM";
 import AccountingFinance from "./AccountingFinance/AccountingFinance";
 
+// HR imports from both branches
+import MainTableHR from "./HR/MainTableHR";
+import Organization from "./HR/Organization/Organization";
+import Time from "./HR/Time/Time.jsx";
+import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard.jsx";
+
 import HR from "./HR/HR";
 import HROverview from "./HR/Overview/Overview";
 import HRContracts from "./HR/Contracts/Contracts";
@@ -80,8 +86,26 @@ class App extends Component {
               element={<AccountingFinance />}
             />
 
-            {/* HR */}
-            <Route path="hr" element={<HR />}>
+            {/* HR Employees Table */}
+            <Route path="hr" element={<MainTableHR />} />
+
+            {/* HR Organization */}
+            <Route
+              path="hr/organization"
+              element={<Organization />}
+            />
+
+            {/* HR Time Management */}
+            <Route path="hr/time" element={<Time />} />
+
+            {/* HR Recruitment Board */}
+            <Route
+              path="hr/recruitment-board"
+              element={<RecruitmentBoard />}
+            />
+
+            {/* Selected Employee Details and Tabs */}
+            <Route path="hr/:employeeId" element={<HR />}>
               <Route index element={<HROverview />} />
               <Route path="contracts" element={<HRContracts />} />
               <Route path="documents" element={<HRDocuments />} />

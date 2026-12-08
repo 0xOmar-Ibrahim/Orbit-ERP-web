@@ -1,0 +1,743 @@
+.hr-time-page {
+  --time-background: var(--home-bg, #f8fafc);
+  --time-panel: var(--sidebar-bg, #ffffff);
+  --time-control: var(--home-bg, #f8fafc);
+  --time-text: var(--text-color, #172033);
+  --time-muted: var(--muted-color, #64748b);
+  --time-border: var(--border-color, #e2e8f0);
+  --time-accent: var(--accent-color, #2563eb);
+  --time-accent-hover: var(--accent-hover, #1d4ed8);
+
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  padding: 32px clamp(20px, 4.5vw, 52px) 64px;
+  overflow: auto;
+  color: var(--time-text);
+  background: var(--time-background);
+  font-family: Arial, Helvetica, sans-serif;
+  scrollbar-color: var(--time-muted) transparent;
+  scrollbar-width: thin;
+}
+
+.hr-time-page::-webkit-scrollbar {
+  width: 7px;
+}
+
+.hr-time-page::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--time-border);
+}
+
+.hr-time-page *,
+.hr-time-page *::before,
+.hr-time-page *::after {
+  box-sizing: border-box;
+}
+
+.hr-time-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.hr-time-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 11px;
+  color: var(--time-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.hr-time-daily-label i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--time-accent);
+}
+
+.hr-time-heading h1 {
+  margin: 0;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 600;
+  letter-spacing: -1.2px;
+}
+
+.hr-time-description {
+  margin: 8px 0 0;
+  color: var(--time-muted);
+  font-size: 14px;
+}
+
+.hr-time-date-picker {
+  display: flex;
+  width: 184px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--time-border);
+  border-radius: 10px;
+  color: var(--time-accent);
+  background: var(--time-panel);
+}
+
+.hr-time-date-picker > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.hr-time-date-picker input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--time-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color-scheme: light;
+}
+
+.home-page.dark-mode .hr-time-date-picker input {
+  color-scheme: dark;
+}
+
+.hr-time-card {
+  min-width: 0;
+  border: 1px solid var(--time-border);
+  border-radius: 15px;
+  background: var(--time-panel);
+  box-shadow: 0 5px 22px rgba(15, 23, 42, 0.035);
+}
+
+.hr-time-attendance-card {
+  overflow: hidden;
+}
+
+.hr-time-attendance-heading {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--time-border);
+}
+
+.hr-time-section-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-time-section-title h2,
+.hr-time-holidays-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hr-time-count {
+  padding: 4px 8px;
+  border: 1px solid var(--time-border);
+  border-radius: 6px;
+  color: var(--time-accent);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.hr-time-table-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hr-time-search,
+.hr-time-status-filter {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--time-border);
+  border-radius: 9px;
+  color: var(--time-muted);
+  background: var(--time-control);
+}
+
+.hr-time-search {
+  width: 200px;
+  padding: 0 11px;
+}
+
+.hr-time-search > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.hr-time-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--time-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+
+.hr-time-search input::placeholder {
+  color: var(--time-muted);
+}
+
+.hr-time-status-filter {
+  position: relative;
+  width: 139px;
+  padding: 0 11px;
+}
+
+.hr-time-status-filter select {
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  color: var(--time-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hr-time-status-filter > svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.hr-time-search:focus-within,
+.hr-time-status-filter:focus-within,
+.hr-time-date-picker:focus-within {
+  border-color: var(--time-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.hr-time-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-time-attendance-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.hr-time-attendance-table th,
+.hr-time-attendance-table td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--time-border);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hr-time-attendance-table th {
+  color: var(--time-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hr-time-attendance-table th:first-child,
+.hr-time-attendance-table td:first-child {
+  padding-left: 22px;
+}
+
+.hr-time-attendance-table th:last-child,
+.hr-time-attendance-table td:last-child {
+  padding-right: 22px;
+}
+
+.hr-time-attendance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hr-time-employee {
+  display: flex;
+  min-width: 180px;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-time-avatar {
+  display: flex;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 50%;
+  color: var(--time-accent);
+  background: rgba(37, 99, 235, 0.11);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hr-time-employee-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hr-time-employee-copy strong {
+  overflow: hidden;
+  color: var(--time-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.hr-time-employee-copy small {
+  overflow: hidden;
+  color: var(--time-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+.hr-time-overtime {
+  color: var(--time-accent) !important;
+}
+
+.hr-time-status {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hr-time-status i,
+.hr-time-holiday-badge i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hr-time-status.present {
+  border-color: rgba(37, 99, 235, 0.25);
+  color: var(--time-accent);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.hr-time-status.late {
+  border-color: rgba(217, 119, 6, 0.24);
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.home-page.dark-mode .hr-time-status.late {
+  color: #fbbf24;
+}
+
+.hr-time-status.absent {
+  border-color: rgba(220, 38, 38, 0.22);
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.home-page.dark-mode .hr-time-status.absent {
+  color: #fca5a5;
+}
+
+.hr-time-status.muted {
+  border-color: var(--time-border);
+  color: var(--time-muted);
+  background: var(--time-control);
+}
+
+.hr-time-table-message {
+  height: 96px;
+  color: var(--time-muted);
+  text-align: center;
+  white-space: normal !important;
+}
+
+.hr-time-table-message.error {
+  color: #dc2626;
+}
+
+.hr-time-table-message button,
+.hr-time-section-message button {
+  margin-left: 10px;
+  padding: 0;
+  border: 0;
+  color: var(--time-accent);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hr-time-card-footer {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 22px;
+  border-top: 1px solid var(--time-border);
+  color: var(--time-muted);
+  font-size: 11px;
+}
+
+.hr-time-daily-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hr-time-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.hr-time-schedule-card,
+.hr-time-holidays-card {
+  min-height: 270px;
+  padding: 22px 24px;
+}
+
+.hr-time-schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hr-time-schedule-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.hr-time-schedule-title > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--time-accent);
+}
+
+.hr-time-schedule-title strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.hr-time-schedule-type {
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: #ffffff;
+  background: var(--time-accent);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hr-time-schedule-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 20px;
+  color: var(--time-muted);
+  font-size: 12px;
+}
+
+.hr-time-schedule-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hr-time-schedule-meta svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hr-time-schedule-meta i {
+  color: var(--time-accent);
+  font-style: normal;
+}
+
+.hr-time-week-list {
+  border-top: 1px solid var(--time-border);
+}
+
+.hr-time-week-row {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--time-border);
+  font-size: 12px;
+}
+
+.hr-time-week-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--time-muted);
+  white-space: nowrap;
+}
+
+.hr-time-week-hours i {
+  width: 1px;
+  height: 15px;
+  background: var(--time-border);
+}
+
+.hr-time-week-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  color: var(--time-accent);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-time-week-toggle:hover {
+  color: var(--time-accent-hover);
+}
+
+.hr-time-week-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hr-time-holidays-header {
+  margin-bottom: 14px;
+}
+
+.hr-time-holidays-header p {
+  margin: 8px 0 0;
+  color: var(--time-muted);
+  font-size: 12px;
+}
+
+.hr-time-holiday-row {
+  display: grid;
+  min-height: 65px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid var(--time-border);
+}
+
+.hr-time-holiday-row:last-child {
+  border-bottom: 0;
+}
+
+.hr-time-holiday-date {
+  display: flex;
+  width: 44px;
+  height: 45px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--time-border);
+  border-radius: 9px;
+  background: var(--time-control);
+}
+
+.hr-time-holiday-date small {
+  color: var(--time-muted);
+  font-size: 9px;
+}
+
+.hr-time-holiday-date strong {
+  margin-top: 2px;
+  color: var(--time-text);
+  font-size: 14px;
+}
+
+.hr-time-holiday-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.hr-time-holiday-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hr-time-holiday-badge.recurring {
+  color: var(--time-accent);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.hr-time-holiday-badge.yearly {
+  color: var(--time-muted);
+  background: var(--time-control);
+}
+
+.hr-time-section-message,
+.hr-time-section-empty > p {
+  margin: 20px 0;
+  color: var(--time-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hr-time-section-message.error {
+  color: #dc2626;
+}
+
+.hr-time-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 980px) {
+  .hr-time-lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .hr-time-page {
+    padding: 24px 20px 36px;
+  }
+
+  .hr-time-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .hr-time-date-picker {
+    width: 100%;
+  }
+
+  .hr-time-attendance-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .hr-time-table-controls {
+    width: 100%;
+  }
+
+  .hr-time-search {
+    width: auto;
+    flex: 1;
+  }
+
+  .hr-time-status-filter {
+    width: 135px;
+    flex: 0 0 135px;
+  }
+
+  .hr-time-attendance-table th:first-child,
+  .hr-time-attendance-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .hr-time-attendance-table th:last-child,
+  .hr-time-attendance-table td:last-child {
+    padding-right: 16px;
+  }
+
+  .hr-time-card-footer {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hr-time-lower-grid {
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .hr-time-schedule-card,
+  .hr-time-holidays-card {
+    min-height: 0;
+    padding: 18px 16px;
+  }
+
+  .hr-time-week-row {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 0;
+  }
+
+  .hr-time-week-hours {
+    font-size: 11px;
+  }
+
+  .hr-time-holiday-row {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 0;
+  }
+
+  .hr-time-holiday-date {
+    width: 42px;
+  }
+
+  .hr-time-holiday-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

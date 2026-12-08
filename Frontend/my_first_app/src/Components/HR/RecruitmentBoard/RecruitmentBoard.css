@@ -1,0 +1,41 @@
+.hr-recruitment-board-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 30px 35px;
+  overflow-x: hidden;
+  color: var(--text-color);
+  background: var(--home-bg);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.hr-recruitment-board-page .hr-module-header {
+  margin-bottom: 30px;
+}
+
+.hr-recruitment-board-page .hr-module-breadcrumb {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--accent-color);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+.hr-recruitment-board-page h1 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -1.5px;
+}
+
+@media (max-width: 700px) {
+  .hr-recruitment-board-page {
+    padding: 24px 20px;
+  }
+
+  .hr-recruitment-board-page h1 {
+    font-size: 32px;
+  }
+}
