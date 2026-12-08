@@ -2,8 +2,8 @@
 //   GET/POST/PATCH  /api/hr/departments/
 //   GET/POST/PATCH  /api/hr/job-positions/
 //   GET             /api/auth/employee/   (names for the Manager field)
-import { authFetch, API } from "../../Services/authFetch";
-import { hrFetchAll, hrRequest } from "../HR/shared/hrRequest";
+import { authFetch, API } from "../../../Services/authFetch";
+import { hrFetchAll, hrRequest } from "../shared/hrRequest";
 
 export const fetchDepartments = () => hrFetchAll("departments/");
 export const fetchPositions = () => hrFetchAll("job-positions/");

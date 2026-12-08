@@ -27,7 +27,7 @@ import HRDocuments from "./HR/Documents/Documents";
 import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
-import Organization from "./Organization/Organization";
+import Organization from "./HR/RecruitmentBoard/Organization";
 import ReportsAnalytics from "./ReportsAnalytics/ReportsAnalytics";
 import Notifications from "./Notifications/Notifications";
 import Tasks from "./Tasks/Tasks";
