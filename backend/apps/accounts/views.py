@@ -424,12 +424,24 @@ class Employees(APIView):
             "branch_id",
         }
 
+        text_fields = {
+            "first_name",
+            "last_name",
+            "employee_code",
+            "work_email",
+            "phone",
+            "national_id",
+        }
+
         filters = {
-            field: value
+            (
+                f"{field}__icontains"
+                if field in text_fields
+                else field
+            ): value
             for field, value in parameters.items()
             if field in allowed_filters and value
         }
-
         try:
             employees = (
                 Employee.objects
