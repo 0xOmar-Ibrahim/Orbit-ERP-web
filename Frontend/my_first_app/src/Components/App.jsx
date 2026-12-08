@@ -1,3 +1,4 @@
+
 import React, { Component } from "react";
 import "../Themes/App.css";
 import { Route, Routes, Navigate, Outlet } from "react-router-dom";
@@ -14,7 +15,6 @@ import ProjectManagement from "./ProjectManagement/ProjectManagement";
 import CRM from "./CRM/CRM";
 import AccountingFinance from "./AccountingFinance/AccountingFinance";
 
-import MainTableHR from "./HR/MainTableHR";
 import HR from "./HR/HR";
 import HROverview from "./HR/Overview/Overview";
 import HRContracts from "./HR/Contracts/Contracts";
@@ -80,11 +80,8 @@ class App extends Component {
               element={<AccountingFinance />}
             />
 
-            {/* HR Employees Table */}
-            <Route path="hr" element={<MainTableHR />} />
-
-            {/* Selected Employee Details and Tabs */}
-            <Route path="hr/:employeeId" element={<HR />}>
+            {/* HR */}
+            <Route path="hr" element={<HR />}>
               <Route index element={<HROverview />} />
               <Route path="contracts" element={<HRContracts />} />
               <Route path="documents" element={<HRDocuments />} />
