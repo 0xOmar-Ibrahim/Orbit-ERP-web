@@ -28,6 +28,7 @@ import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
 import Organization from "./HR/RecruitmentBoard/Organization";
+import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard";
 import ReportsAnalytics from "./ReportsAnalytics/ReportsAnalytics";
 import Notifications from "./Notifications/Notifications";
 import Tasks from "./Tasks/Tasks";
@@ -94,6 +95,8 @@ class App extends Component {
               element={<AccountingFinance />}
             />
             <Route path="organization" element={<Organization />} />
+            <Route path="recruitment" element={<RecruitmentBoard />} />
+            <Route path="recruitment/:jobId" element={<RecruitmentBoard />} />
             <Route path="hr" element={<HR />}>
               <Route index element={<HROverview />} />
               <Route path="contracts" element={<HRContracts />} />

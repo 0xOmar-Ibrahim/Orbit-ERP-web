@@ -13,6 +13,7 @@ import crmIcon from "../../assets/crm.svg";
 import financeIcon from "../../assets/finance.svg";
 import hrIcon from "../../assets/hr.svg";
 import organizationIcon from "../../assets/organization.svg";
+import recruitmentIcon from "../../assets/recruitment.svg";
 import analyticsIcon from "../../assets/analytics.svg";
 import notificationIcon from "../../assets/notification.svg";
 import tasksIcon from "../../assets/tasks.svg";
@@ -230,6 +231,11 @@ const crmSubModules = [
       name: "Organization",
       path: "/organization",
       icon: organizationIcon,
+    },
+    {
+      name: "Recruitment",
+      path: "/recruitment",
+      icon: recruitmentIcon,
     },
     {
       name: "Reports & Analytics",
