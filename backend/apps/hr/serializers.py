@@ -28,10 +28,12 @@ from rest_framework import serializers
 from apps.accounts.models import Employee, Branch
 from apps.hr.models import Department, JobPosition, WorkSchedule
 from ..helpers import generate_code
-from django.contrib.auth.hashers import make_password
-EMPLOYEE_DOCUMENTS_FOLDER = "employee_documents"
 from apps.accounts.models import Employee
+from django.utils import timezone
+from rest_framework import serializers
+from apps.accounts.models import Branch
 
+EMPLOYEE_DOCUMENTS_FOLDER = "employee_documents"
 
 
 
@@ -1308,3 +1310,27 @@ class UpdateApplicantSerializer(ApplicantValidationMixin, serializers.ModelSeria
 
         return instance
 
+class DashboardQuerySerializer(serializers.Serializer):
+    # Months shown by the trend charts (the 6 / 12 months switch in the UI).
+    range = serializers.ChoiceField(choices=[6, 12], default=12)
+    # Working days shown by the attendance bar chart.
+    days = serializers.IntegerField(min_value=1, max_value=31, default=6)
+    # Optional branch filter. Omitted = all branches.
+    branch = serializers.IntegerField(min_value=1, required=False)
+    # Reference day ("today" for every number on the page). Defaults to today.
+    date = serializers.DateField(required=False)
+    # Payroll is only summed in ONE currency so EGP and USD are never added.
+    currency = serializers.RegexField(r"^[A-Za-z]{3}$", default="EGP")
+
+    def validate_branch(self, value):
+        if not Branch.objects.filter(pk=value).exists():
+            raise serializers.ValidationError("Unknown branch.")
+        return value
+
+    def validate_date(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError("Date cannot be in the future.")
+        return value
+
+    def validate_currency(self, value):
+        return value.upper()

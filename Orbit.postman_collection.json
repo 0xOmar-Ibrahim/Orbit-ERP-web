@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "c8946886-80c3-41ee-b5b3-9ceb7fee4292",
-    "name": "Orbit Copy 5",
+    "_postman_id": "c4f9fcc3-a629-4d07-a760-41129bf93858",
+    "name": "Orbit Copy 7",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58738667",
-    "_collection_link": "https://go.postman.co/collection/58738667-c8946886-80c3-41ee-b5b3-9ceb7fee4292?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/58738667-c4f9fcc3-a629-4d07-a760-41129bf93858?source=collection_link"
   },
   "item": [
     {
@@ -2814,23 +2814,23 @@
                   "formdata": [
                     {
                       "key": "employee_id",
-                      "value": "1",
-                      "type": "text"
+                      "type": "text",
+                      "value": "1"
                     },
                     {
                       "key": "document_type",
-                      "value": "cv",
-                      "type": "text"
+                      "type": "text",
+                      "value": "cv"
                     },
                     {
                       "key": "document_name",
-                      "value": "Ahmed CV",
-                      "type": "text"
+                      "type": "text",
+                      "value": "Ahmed CV"
                     },
                     {
                       "key": "expiry_date",
-                      "value": "2027-12-31",
                       "type": "text",
+                      "value": "2027-12-31",
                       "disabled": true
                     },
                     {
@@ -2920,13 +2920,13 @@
                   "formdata": [
                     {
                       "key": "document_id",
-                      "value": "1",
-                      "type": "text"
+                      "type": "text",
+                      "value": "1"
                     },
                     {
                       "key": "document_name",
-                      "value": "Ahmed CV (updated)",
                       "type": "text",
+                      "value": "Ahmed CV (updated)",
                       "disabled": true
                     },
                     {
@@ -3264,8 +3264,7 @@
                   "query": [
                     {
                       "key": "schedule_id",
-                      "value": "1",
-                      "disabled": false
+                      "value": "1"
                     }
                   ]
                 },
@@ -3287,6 +3286,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Standard 9-5 Alex\",\n    \"timezone_name\": \"Africa/Cairo\",\n    \"hours_per_week\": \"40.00\",\n    \"active\": true,\n    \"lines\": [\n        {\n            \"weekday\": 1,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 2,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 3,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 4,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 5,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/work-schedules/",
                   "protocol": "http",
@@ -3303,16 +3311,7 @@
                     ""
                   ]
                 },
-                "description": "Create a schedule, optionally with its daily lines. Required: name (unique), hours_per_week (0-168). Optional: timezone_name (IANA, default Africa/Cairo), active (default true), lines. Each line: weekday (0-6, once per schedule), start_time < end_time, 0 <= break_minutes < shift.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"name\": \"Standard 9-5 Alex\",\n    \"timezone_name\": \"Africa/Cairo\",\n    \"hours_per_week\": \"40.00\",\n    \"active\": true,\n    \"lines\": [\n        {\n            \"weekday\": 1,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 2,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 3,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 4,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 5,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"17:00\",\n            \"break_minutes\": 60\n        }\n    ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Create a schedule, optionally with its daily lines. Required: name (unique), hours_per_week (0-168). Optional: timezone_name (IANA, default Africa/Cairo), active (default true), lines. Each line: weekday (0-6, once per schedule), start_time < end_time, 0 <= break_minutes < shift."
               },
               "response": []
             },
@@ -3330,6 +3329,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"schedule_id\": 1,\n    \"hours_per_week\": \"35.00\",\n    \"lines\": [\n        {\n            \"weekday\": 1,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 2,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 3,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 4,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 5,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/work-schedules/",
                   "protocol": "http",
@@ -3346,16 +3354,7 @@
                     ""
                   ]
                 },
-                "description": "Update a schedule. schedule_id is required; send only the fields to change. If lines is sent it REPLACES all of the schedule's lines ([] clears them); omit it to keep the current lines.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"schedule_id\": 1,\n    \"hours_per_week\": \"35.00\",\n    \"lines\": [\n        {\n            \"weekday\": 1,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 2,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 3,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 4,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        },\n        {\n            \"weekday\": 5,\n            \"start_time\": \"09:00\",\n            \"end_time\": \"16:00\",\n            \"break_minutes\": 60\n        }\n    ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Update a schedule. schedule_id is required; send only the fields to change. If lines is sent it REPLACES all of the schedule's lines ([] clears them); omit it to keep the current lines."
               },
               "response": []
             },
@@ -3373,6 +3372,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"schedule_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/work-schedules/",
                   "protocol": "http",
@@ -3389,16 +3397,7 @@
                     ""
                   ]
                 },
-                "description": "Delete a schedule and its lines. schedule_id is required. Returns 409 with employee_count and contract_count while the schedule is still assigned; set active=false instead.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"schedule_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Delete a schedule and its lines. schedule_id is required. Returns 409 with employee_count and contract_count while the schedule is still assigned; set active=false instead."
               },
               "response": []
             }
@@ -3505,8 +3504,7 @@
                   "query": [
                     {
                       "key": "year",
-                      "value": "2027",
-                      "disabled": false
+                      "value": "2027"
                     }
                   ]
                 },
@@ -3546,8 +3544,7 @@
                   "query": [
                     {
                       "key": "holiday_id",
-                      "value": "1",
-                      "disabled": false
+                      "value": "1"
                     }
                   ]
                 },
@@ -3569,6 +3566,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Eid al-Fitr\",\n    \"date\": \"2027-03-10\",\n    \"is_recurring\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/public-holidays/",
                   "protocol": "http",
@@ -3585,16 +3591,7 @@
                     ""
                   ]
                 },
-                "description": "Create a holiday. Required: name, date (unique). Optional: is_recurring (default false).",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"name\": \"Eid al-Fitr\",\n    \"date\": \"2027-03-10\",\n    \"is_recurring\": false\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Create a holiday. Required: name, date (unique). Optional: is_recurring (default false)."
               },
               "response": []
             },
@@ -3612,6 +3609,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"holiday_id\": 1,\n    \"name\": \"Coptic Christmas\",\n    \"is_recurring\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/public-holidays/",
                   "protocol": "http",
@@ -3628,16 +3634,7 @@
                     ""
                   ]
                 },
-                "description": "Update a holiday. holiday_id is required; send only the fields to change.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"holiday_id\": 1,\n    \"name\": \"Coptic Christmas\",\n    \"is_recurring\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Update a holiday. holiday_id is required; send only the fields to change."
               },
               "response": []
             },
@@ -3655,6 +3652,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"holiday_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/public-holidays/",
                   "protocol": "http",
@@ -3671,16 +3677,7 @@
                     ""
                   ]
                 },
-                "description": "Delete a holiday. holiday_id is required.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"holiday_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Delete a holiday. holiday_id is required."
               },
               "response": []
             }
@@ -3763,18 +3760,15 @@
                   "query": [
                     {
                       "key": "leave_type_id",
-                      "value": "1",
-                      "disabled": false
+                      "value": "1"
                     },
                     {
                       "key": "date_from",
-                      "value": "2026-12-06",
-                      "disabled": false
+                      "value": "2026-12-06"
                     },
                     {
                       "key": "date_to",
-                      "value": "2026-12-10",
-                      "disabled": false
+                      "value": "2026-12-10"
                     },
                     {
                       "key": "employee_id",
@@ -3880,8 +3874,7 @@
                   "query": [
                     {
                       "key": "mine",
-                      "value": "true",
-                      "disabled": false
+                      "value": "true"
                     },
                     {
                       "key": "status",
@@ -3951,8 +3944,7 @@
                   "query": [
                     {
                       "key": "to_review",
-                      "value": "true",
-                      "disabled": false
+                      "value": "true"
                     }
                   ]
                 },
@@ -3992,8 +3984,7 @@
                   "query": [
                     {
                       "key": "leave_id",
-                      "value": "1",
-                      "disabled": false
+                      "value": "1"
                     }
                   ]
                 },
@@ -4015,6 +4006,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_type_id\": 1,\n    \"date_from\": \"2026-12-06\",\n    \"date_to\": \"2026-12-10\",\n    \"employee_comment\": \"Family trip\",\n    \"approver_id\": 2,\n    \"status\": \"draft\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4031,16 +4031,7 @@
                     ""
                   ]
                 },
-                "description": "Create a draft. Required: leave_type_id, date_from, date_to. Optional: employee_id (default: me), employee_comment, approver_id (default: employee's manager; can't be the employee). requested_amount is computed for day-based types (weekends/holidays excluded) and required for hour-based types (single day). Drafts skip the balance check but not overlap.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_type_id\": 1,\n    \"date_from\": \"2026-12-06\",\n    \"date_to\": \"2026-12-10\",\n    \"employee_comment\": \"Family trip\",\n    \"approver_id\": 2,\n    \"status\": \"draft\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Create a draft. Required: leave_type_id, date_from, date_to. Optional: employee_id (default: me), employee_comment, approver_id (default: employee's manager; can't be the employee). requested_amount is computed for day-based types (weekends/holidays excluded) and required for hour-based types (single day). Drafts skip the balance check but not overlap."
               },
               "response": []
             },
@@ -4058,6 +4049,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_type_id\": 1,\n    \"date_from\": \"2026-12-06\",\n    \"date_to\": \"2026-12-10\",\n    \"employee_comment\": \"Family trip\",\n    \"approver_id\": 2,\n    \"status\": \"submitted\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4074,16 +4074,7 @@
                     ""
                   ]
                 },
-                "description": "Create and submit in one step (status=submitted): the balance is checked. Types with requires_approval=false are approved immediately.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_type_id\": 1,\n    \"date_from\": \"2026-12-06\",\n    \"date_to\": \"2026-12-10\",\n    \"employee_comment\": \"Family trip\",\n    \"approver_id\": 2,\n    \"status\": \"submitted\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Create and submit in one step (status=submitted): the balance is checked. Types with requires_approval=false are approved immediately."
               },
               "response": []
             },
@@ -4101,6 +4092,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1,\n    \"date_to\": \"2026-12-09\",\n    \"employee_comment\": \"Shorter trip\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4117,16 +4117,7 @@
                     ""
                   ]
                 },
-                "description": "Edit a draft or submitted request (requester or admin). leave_id is required; send only fields to change. requested_amount is recalculated and validated again.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1,\n    \"date_to\": \"2026-12-09\",\n    \"employee_comment\": \"Shorter trip\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Edit a draft or submitted request (requester or admin). leave_id is required; send only fields to change. requested_amount is recalculated and validated again."
               },
               "response": []
             },
@@ -4144,6 +4135,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"submitted\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4160,16 +4160,7 @@
                     ""
                   ]
                 },
-                "description": "draft -> submitted (requester or admin). The balance is checked.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"submitted\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "draft -> submitted (requester or admin). The balance is checked."
               },
               "response": []
             },
@@ -4187,6 +4178,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"approved\",\n    \"reviewer_comment\": \"Enjoy your vacation\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4203,16 +4203,7 @@
                     ""
                   ]
                 },
-                "description": "submitted -> approved. Only the assigned approver or a superuser; never the requester. The balance is checked again.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"approved\",\n    \"reviewer_comment\": \"Enjoy your vacation\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "submitted -> approved. Only the assigned approver or a superuser; never the requester. The balance is checked again."
               },
               "response": []
             },
@@ -4230,6 +4221,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"refused\",\n    \"reviewer_comment\": \"Peak period, please reschedule\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4246,16 +4246,7 @@
                     ""
                   ]
                 },
-                "description": "submitted -> refused. Only the assigned approver or a superuser; never the requester.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"refused\",\n    \"reviewer_comment\": \"Peak period, please reschedule\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "submitted -> refused. Only the assigned approver or a superuser; never the requester."
               },
               "response": []
             },
@@ -4273,6 +4264,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"cancelled\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4289,16 +4289,7 @@
                     ""
                   ]
                 },
-                "description": "draft/submitted -> cancelled (requester or admin); approved -> cancelled (requester, approver or admin), which frees the balance. Refused and cancelled are final.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1,\n    \"status\": \"cancelled\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "draft/submitted -> cancelled (requester or admin); approved -> cancelled (requester, approver or admin), which frees the balance. Refused and cancelled are final."
               },
               "response": []
             },
@@ -4316,6 +4307,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"leave_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/hr/leave-requests/",
                   "protocol": "http",
@@ -4332,16 +4332,7 @@
                     ""
                   ]
                 },
-                "description": "Delete a draft (requester or admin). Other statuses return 409 - cancel them instead.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"leave_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Delete a draft (requester or admin). Other statuses return 409 - cancel them instead."
               },
               "response": []
             }
@@ -4357,7 +4348,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{bearer_token_0zk8}}"
+                    "value": "{{bearer_token_0azn}}"
                   },
                   {
                     "key": "Content-Type",
@@ -4365,7 +4356,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/departments/",
+                  "raw": "http://127.0.0.1:8000/api/hr/departments/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -4413,8 +4404,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -4436,6 +4426,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_name\": \"Engineering\",\n    \"description\": \"Software Engineering Department\",\n    \"parent_department\": null,\n    \"manager\": 5,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/departments/",
                   "protocol": "http",
@@ -4452,15 +4451,6 @@
                     "departments",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"department_name\": \"Engineering\",\n    \"description\": \"Software Engineering Department\",\n    \"parent_department\": null,\n    \"manager\": 5,\n    \"active\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Create a department. Fields: department_name, description, parent_department (parent department ID or null), manager (employee ID or null), active."
               },
@@ -4480,6 +4470,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_id\": 1,\n    \"description\": \"Updated Engineering Department\",\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/departments/",
                   "protocol": "http",
@@ -4496,15 +4495,6 @@
                     "departments",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"department_id\": 1,\n    \"description\": \"Updated Engineering Department\",\n    \"active\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Partially update a department. department_id is required; send only the fields to change. Foreign key fields use parent_department and manager."
               },
@@ -4524,6 +4514,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"department_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/departments/",
                   "protocol": "http",
@@ -4540,15 +4539,6 @@
                     "departments",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"department_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Delete a department. department_id is required. Child departments and job positions may have their department references set to NULL according to the model's SET_NULL relationships."
               },
@@ -4574,7 +4564,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
+                  "raw": "http://127.0.0.1:8000/api/hr/job-positions/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -4622,8 +4612,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -4645,6 +4634,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Backend Developer\",\n    \"department\": 1,\n    \"description\": \"Develops backend systems\",\n    \"expected_employee_count\": 5,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
                   "protocol": "http",
@@ -4661,15 +4659,6 @@
                     "job-positions",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"title\": \"Backend Developer\",\n    \"department\": 1,\n    \"description\": \"Develops backend systems\",\n    \"expected_employee_count\": 5,\n    \"active\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Create a job position. Fields: title, department (department ID or null), description, expected_employee_count, active."
               },
@@ -4689,6 +4678,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"position_id\": 1,\n    \"expected_employee_count\": 8,\n    \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
                   "protocol": "http",
@@ -4705,15 +4703,6 @@
                     "job-positions",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"position_id\": 1,\n    \"expected_employee_count\": 8,\n    \"active\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Partially update a job position. position_id is required; send only the fields to change. The department foreign key field is department."
               },
@@ -4733,6 +4722,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"position_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/job-positions/",
                   "protocol": "http",
@@ -4749,15 +4747,6 @@
                     "job-positions",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"position_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Delete a job position. position_id is required. Check employee references before deleting."
               },
@@ -4783,7 +4772,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/",
+                  "raw": "http://127.0.0.1:8000/api/hr/recruitment-jobs/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -4841,8 +4830,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -5002,7 +4990,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/applicants/",
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -5060,8 +5048,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -5079,6 +5066,46 @@
                     "value": "Bearer {{bearer_token_0zk8}}"
                   }
                 ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "job_id",
+                      "type": "text",
+                      "value": "1"
+                    },
+                    {
+                      "key": "first_name",
+                      "type": "text",
+                      "value": "Sara"
+                    },
+                    {
+                      "key": "last_name",
+                      "type": "text",
+                      "value": "Ali"
+                    },
+                    {
+                      "key": "email",
+                      "type": "text",
+                      "value": "sara.ali@example.com"
+                    },
+                    {
+                      "key": "phone",
+                      "type": "text",
+                      "value": "01000000000"
+                    },
+                    {
+                      "key": "notes",
+                      "type": "text",
+                      "value": "Referred by the team lead"
+                    },
+                    {
+                      "key": "cv_file",
+                      "type": "file",
+                      "value": null
+                    }
+                  ]
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/applicants/",
                   "protocol": "http",
@@ -5096,47 +5123,7 @@
                     ""
                   ]
                 },
-                "description": "Create an applicant for an OPEN job (multipart/form-data so a CV can be attached; JSON works when there is no CV). Required: job_id, first_name, last_name. cv_file allowed types: pdf, doc, docx, jpg, jpeg, png (max 10 MB). stage cannot be 'hired' (use Hire Applicant). One application per email per job.",
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "job_id",
-                      "value": "1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "first_name",
-                      "value": "Sara",
-                      "type": "text"
-                    },
-                    {
-                      "key": "last_name",
-                      "value": "Ali",
-                      "type": "text"
-                    },
-                    {
-                      "key": "email",
-                      "value": "sara.ali@example.com",
-                      "type": "text"
-                    },
-                    {
-                      "key": "phone",
-                      "value": "01000000000",
-                      "type": "text"
-                    },
-                    {
-                      "key": "notes",
-                      "value": "Referred by the team lead",
-                      "type": "text"
-                    },
-                    {
-                      "key": "cv_file",
-                      "type": "file",
-                      "src": []
-                    }
-                  ]
-                }
+                "description": "Create an applicant for an OPEN job (multipart/form-data so a CV can be attached; JSON works when there is no CV). Required: job_id, first_name, last_name. cv_file allowed types: pdf, doc, docx, jpg, jpeg, png (max 10 MB). stage cannot be 'hired' (use Hire Applicant). One application per email per job."
               },
               "response": []
             },
@@ -5154,6 +5141,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"stage\": \"interview\",\n    \"interview_date\": \"2026-12-05T10:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/applicants/",
                   "protocol": "http",
@@ -5171,16 +5167,7 @@
                     ""
                   ]
                 },
-                "description": "Partially update an applicant by applicant_id. Send multipart with cv_file to replace the CV, or remove_cv=true to delete it. stage cannot be set to 'hired' here. Hired applicants are read-only.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"applicant_id\": 1,\n    \"stage\": \"interview\",\n    \"interview_date\": \"2026-12-05T10:00:00Z\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Partially update an applicant by applicant_id. Send multipart with cv_file to replace the CV, or remove_cv=true to delete it. stage cannot be set to 'hired' here. Hired applicants are read-only."
               },
               "response": []
             },
@@ -5198,6 +5185,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/applicants/",
                   "protocol": "http",
@@ -5215,16 +5211,7 @@
                     ""
                   ]
                 },
-                "description": "Delete an applicant and their CV file. Hired applicants cannot be deleted (409).",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"applicant_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Delete an applicant and their CV file. Hired applicants cannot be deleted (409)."
               },
               "response": []
             },
@@ -5239,7 +5226,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/applicants/cv/",
+                  "raw": "http://127.0.0.1:8000/api/hr/applicants/cv/?applicant_id=1",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -5258,8 +5245,7 @@
                   "query": [
                     {
                       "key": "applicant_id",
-                      "value": "1",
-                      "disabled": false
+                      "value": "1"
                     },
                     {
                       "key": "inline",
@@ -5291,6 +5277,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"applicant_id\": 1,\n    \"work_email\": \"sara.ali@orbit.com\",\n    \"password\": \"ChangeMe123!\",\n    \"national_id\": \"29903010100000\",\n    \"gender\": \"female\",\n    \"role\": 1,\n    \"date_of_birth\": \"1999-03-01\",\n    \"employment_type\": \"full_time\",\n    \"manager_id\": 1,\n    \"schedule_id\": 1,\n    \"branch_id\": 1,\n    \"address\": \"Cairo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/applicants/hire/",
                   "protocol": "http",
@@ -5309,16 +5304,7 @@
                     ""
                   ]
                 },
-                "description": "Hire an applicant: creates the Employee (same rules as Add Employee), sets stage=hired and links hired_employee, copies the CV into the employee's documents, and closes the job when hired count reaches openings. first_name, last_name, phone come from the applicant; department_id and position_id from the job; hire_date defaults to today. Any of these can be overridden in the body. Response includes employee_id, employee_code and job_closed.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"applicant_id\": 1,\n    \"work_email\": \"sara.ali@orbit.com\",\n    \"password\": \"ChangeMe123!\",\n    \"national_id\": \"29903010100000\",\n    \"gender\": \"female\",\n    \"role\": 1,\n    \"date_of_birth\": \"1999-03-01\",\n    \"employment_type\": \"full_time\",\n    \"manager_id\": 1,\n    \"schedule_id\": 1,\n    \"branch_id\": 1,\n    \"address\": \"Cairo\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Hire an applicant: creates the Employee (same rules as Add Employee), sets stage=hired and links hired_employee, copies the CV into the employee's documents, and closes the job when hired count reaches openings. first_name, last_name, phone come from the applicant; department_id and position_id from the job; hire_date defaults to today. Any of these can be overridden in the body. Response includes employee_id, employee_code and job_closed."
               },
               "response": []
             }
@@ -5342,7 +5328,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
+                  "raw": "http://127.0.0.1:8000/api/hr/appraisals/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -5400,8 +5386,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -5423,6 +5408,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"employee_id\": 1,\n    \"reviewer_id\": 2,\n    \"period_start\": \"2026-01-01\",\n    \"period_end\": \"2026-06-30\",\n    \"employee_feedback\": \"I completed the assigned objectives.\",\n    \"manager_feedback\": \"Good performance and collaboration.\",\n    \"rating\": 4,\n    \"status\": \"draft\",\n    \"goals\": \"Improve system design and code review skills.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
                   "protocol": "http",
@@ -5439,15 +5433,6 @@
                     "appraisals",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"employee_id\": 1,\n    \"reviewer_id\": 2,\n    \"period_start\": \"2026-01-01\",\n    \"period_end\": \"2026-06-30\",\n    \"employee_feedback\": \"I completed the assigned objectives.\",\n    \"manager_feedback\": \"Good performance and collaboration.\",\n    \"rating\": 4,\n    \"status\": \"draft\",\n    \"goals\": \"Improve system design and code review skills.\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Create an appraisal. employee_id and reviewer_id must refer to different employees. period_end must be after period_start. rating is nullable and must be between 1 and 5. Status choices: draft, in_progress, done, cancelled. Only one appraisal is allowed per employee and review period."
               },
@@ -5467,6 +5452,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"appraisal_id\": 1,\n    \"manager_feedback\": \"Updated performance feedback.\",\n    \"rating\": 5,\n    \"status\": \"done\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
                   "protocol": "http",
@@ -5483,15 +5477,6 @@
                     "appraisals",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"appraisal_id\": 1,\n    \"manager_feedback\": \"Updated performance feedback.\",\n    \"rating\": 5,\n    \"status\": \"done\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Partially update an appraisal. appraisal_id is required; send only fields to change. employee_id and reviewer_id are employee IDs. The employee cannot review themselves."
               },
@@ -5511,6 +5496,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"appraisal_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/appraisals/",
                   "protocol": "http",
@@ -5527,15 +5521,6 @@
                     "appraisals",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"appraisal_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Delete an appraisal. appraisal_id is required. Employee and reviewer foreign keys use PROTECT, so deleting referenced employees is prevented; appraisal itself can be deleted unless another model references it."
               },
@@ -5561,7 +5546,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
+                  "raw": "http://127.0.0.1:8000/api/hr/payrolls/?page_size=10",
                   "protocol": "http",
                   "host": [
                     "127",
@@ -5624,8 +5609,7 @@
                     },
                     {
                       "key": "page_size",
-                      "value": "10",
-                      "disabled": false
+                      "value": "10"
                     }
                   ]
                 },
@@ -5647,6 +5631,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"employee_id\": 1,\n    \"contract_id\": 1,\n    \"period_start\": \"2026-11-01\",\n    \"period_end\": \"2026-11-30\",\n    \"base_salary\": \"15000.00\",\n    \"allowances\": \"2000.00\",\n    \"deductions\": \"500.00\",\n    \"currency\": \"EGP\",\n    \"status\": \"draft\",\n    \"payment_date\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
                   "protocol": "http",
@@ -5663,15 +5656,6 @@
                     "payrolls",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"employee_id\": 1,\n    \"contract_id\": 1,\n    \"period_start\": \"2026-11-01\",\n    \"period_end\": \"2026-11-30\",\n    \"base_salary\": \"15000.00\",\n    \"allowances\": \"2000.00\",\n    \"deductions\": \"500.00\",\n    \"currency\": \"EGP\",\n    \"status\": \"draft\",\n    \"payment_date\": null\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Create a payroll record. employee_id is required; contract_id is optional/null. net_pay is calculated by the API as base_salary + allowances - deductions and should not be sent. period_end must be after period_start. Status choices: draft, approved, paid, cancelled. Only one payroll record is allowed per employee and pay period."
               },
@@ -5691,6 +5675,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"payroll_id\": 1,\n    \"allowances\": \"2500.00\",\n    \"deductions\": \"500.00\",\n    \"status\": \"approved\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
                   "protocol": "http",
@@ -5707,15 +5700,6 @@
                     "payrolls",
                     ""
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"payroll_id\": 1,\n    \"allowances\": \"2500.00\",\n    \"deductions\": \"500.00\",\n    \"status\": \"approved\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
                 },
                 "description": "Partially update a payroll record. payroll_id is required; send only fields to change. net_pay is recalculated by the API from base_salary + allowances - deductions and should not be sent."
               },
@@ -5735,6 +5719,15 @@
                     "value": "application/json"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"payroll_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "http://127.0.0.1:8000/api/hr/payrolls/",
                   "protocol": "http",
@@ -5752,20 +5745,471 @@
                     ""
                   ]
                 },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"payroll_id\": 1\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
                 "description": "Delete a payroll record. payroll_id is required. Employee is PROTECT and contract is SET_NULL; deleting a payroll record does not delete its employee or contract."
               },
               "response": []
             }
           ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Get Dashboard Overview",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "12",
+                      "disabled": true
+                    },
+                    {
+                      "key": "days",
+                      "value": "6",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "currency",
+                      "value": "EGP",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Everything the HR dashboard page needs in ONE response: kpis, attendance (+daily), attention, hires_exits, workforce_mix, headcount_by_department, payroll_trend, hiring_pipeline. Optional: range (6 or 12 months, default 12), days (1-31 working days for the attendance bars, default 6), branch, date, currency (3 letters, default EGP; payroll is only summed in this currency)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get KPIs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/kpis/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "kpis",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "12",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "currency",
+                      "value": "EGP",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "The four KPI tiles: headcount (value, delta_month, series), attendance (rate, checked_in, total_employees, delta_pts vs previous working days, series), turnover (12-month rate, exits, delta_pts vs the 12 months before) and payroll (month total as a string, delta_pct vs previous month, statuses, series). Optional: range (6|12), branch, date, currency."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Attendance Summary",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/attendance/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "attendance",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "days",
+                      "value": "6",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Attendance donut + bar chart. breakdown = present (incl. half_day), late, on_leave, absent, holiday. Employees with no row count as absent only when scheduled that weekday, not a public holiday and not on approved leave; employees without a schedule are never counted absent. daily = the last N dates (days, default 6) that have attendance rows, each with checked_in, employed and rate. Optional: branch (branch_id, omitted = all branches), date (YYYY-MM-DD, default today, no future dates)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Attention Counts",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/attention/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "attention",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Counts for 'Needs your attention': registration_requests_pending, documents_expiring (next 30 days), contracts_ending (running, next 45 days), appraisals_in_progress, payroll_drafts, total. registration_requests_pending ignores the branch filter. Optional: branch (branch_id, omitted = all branches), date (YYYY-MM-DD, default today, no future dates)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Hires vs Exits",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/hires-exits/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "hires-exits",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "12",
+                      "disabled": true
+                    },
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Monthly hires (hire_date) and exits (termination_date) for the last 6 or 12 months, zero-filled, with totals {hires, exits, net}. Months are keyed YYYY-MM. Optional: range (6|12, default 12), date, branch."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Workforce Mix",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/workforce-mix/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "workforce-mix",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Current (non-terminated) employees split by employment_type, gender, status and branch. Each group is a list of {key, label, count}; a missing branch is labelled 'Unassigned'. Optional: branch."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Headcount by Department",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/headcount-by-department/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "headcount-by-department",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Current (non-terminated) employees per department, largest first: {total, items:[{key, label, count}]}. Employees without a department are labelled 'Unassigned'. Optional: branch."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Payroll Trend",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/payroll-trend/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "payroll-trend",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "12",
+                      "disabled": true
+                    },
+                    {
+                      "key": "date",
+                      "value": "2026-12-09",
+                      "disabled": true
+                    },
+                    {
+                      "key": "currency",
+                      "value": "EGP",
+                      "disabled": true
+                    },
+                    {
+                      "key": "branch",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Monthly payroll cost (sum of net_pay by period_end month, cancelled payrolls excluded) in ONE currency. Returns months, totals (strings, 2 decimals), current {month, total, status_counts} and other_currencies_present (true when other currencies exist in the period and were NOT added). Optional: range (6|12), date, currency (default EGP), branch."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Hiring Pipeline",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearer_token_0zk8}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://127.0.0.1:8000/api/hr/dashboard/hiring-pipeline/",
+                  "protocol": "http",
+                  "host": [
+                    "127",
+                    "0",
+                    "0",
+                    "1"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "api",
+                    "hr",
+                    "dashboard",
+                    "hiring-pipeline",
+                    ""
+                  ]
+                },
+                "description": "Applicants of OPEN recruitment jobs by stage (new, screening, interview, offer, hired; refused is excluded) plus open_jobs, open_positions and candidates. Recruitment jobs have no branch, so the branch filter does not apply."
+              },
+              "response": []
+            }
+          ],
+          "description": "Read-only analytics for the HR dashboard page. All endpoints are GET and need the permission 'hr.view_dashboard' (or a superuser); terminated and suspended employees get 403. Invalid query parameters return 400 with field errors."
         }
       ]
     },
@@ -6058,10 +6502,14 @@
     },
     {
       "key": "bearer_token_0zvx",
-      "secret": true
+      "value": ""
     },
     {
       "key": "bearer_token_0oe3",
+      "value": ""
+    },
+    {
+      "key": "bearer_token_0azn",
       "secret": true
     }
   ]

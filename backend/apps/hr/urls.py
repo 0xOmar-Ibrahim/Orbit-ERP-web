@@ -22,6 +22,15 @@ from .views import (
     ApplicantManagement,
     ApplicantCVDownload,
     ApplicantHire,
+    DashboardOverviewView,
+    KpisView,
+    AttendanceView,
+    AttentionView,
+    HiresExitsView,
+    WorkforceMixView,
+    HeadcountByDepartmentView,
+    PayrollTrendView,
+    HiringPipelineView,
 )
 
 urlpatterns = [
@@ -130,5 +139,50 @@ urlpatterns = [
         "applicants/",
         ApplicantManagement.as_view(),
         name="applicants",
+    ),
+    path(
+        "dashboard/", 
+        DashboardOverviewView.as_view(), 
+        name="overview"
+    ),
+    path(
+        "dashboard/kpis/", 
+        KpisView.as_view(), 
+        name="kpis"
+    ),
+    path(
+        "dashboard/attendance/", 
+        AttendanceView.as_view(), 
+        name="attendance"
+    ),
+    path(
+        "dashboard/attention/", 
+        AttentionView.as_view(), 
+        name="attention"
+    ),
+    path(
+        "dashboard/hires-exits/", 
+        HiresExitsView.as_view(), 
+        name="hires-exits"
+    ),
+    path(
+        "dashboard/workforce-mix/", 
+        WorkforceMixView.as_view(), 
+        name="workforce-mix"
+    ),
+    path(
+        "dashboard/headcount-by-department/", 
+        HeadcountByDepartmentView.as_view(),
+        name="headcount-by-department"
+    ),
+    path(
+        "dashboard/payroll-trend/", 
+        PayrollTrendView.as_view(), 
+        name="payroll-trend"
+    ),
+    path(
+        "dashboard/hiring-pipeline/", 
+        HiringPipelineView.as_view(),
+        name="hiring-pipeline"
     ),
 ]

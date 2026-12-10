@@ -83,9 +83,13 @@ from .serializers import (
     UpdateRecruitmentJobSerializer,
     AddApplicantSerializer,
     UpdateApplicantSerializer,
-    APPLICANT_CV_FOLDER,
     EMPLOYEE_DOCUMENTS_FOLDER,
 )
+
+from datetime import timedelta
+from django.utils import timezone
+from . import services
+from .serializers import DashboardQuerySerializer
 
 class SkillCategoryManagement(APIView):
     permission_classes = [IsAuthenticated]
@@ -3157,3 +3161,80 @@ class ApplicantHire(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+class DashboardBaseView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def params(self, request):
+        serializer = DashboardQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)  # -> HTTP 400 with field errors
+        data = dict(serializer.validated_data)
+        data.setdefault("date", timezone.localdate())
+        data.setdefault("branch", None)
+        return data
+
+
+class DashboardOverviewView(DashboardBaseView):
+    """GET /api/hr/dashboard/ : everything the page needs in one request."""
+
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.overview(
+            ref=p["date"], n=p["range"], days=p["days"],
+            currency=p["currency"], branch_id=p["branch"],
+        ))
+
+
+class KpisView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.kpis(
+            ref=p["date"], n=p["range"], currency=p["currency"], branch_id=p["branch"],
+        ))
+
+
+class AttendanceView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response({
+            **services.attendance_summary(p["date"], p["branch"]),
+            "daily": services.attendance_daily(p["date"], p["days"], p["branch"]),
+        })
+
+
+class AttentionView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.attention(p["date"], p["branch"]))
+
+
+class HiresExitsView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.hires_exits(p["range"], p["date"], p["branch"]))
+
+
+class WorkforceMixView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.workforce_mix(p["branch"]))
+
+
+class HeadcountByDepartmentView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.headcount_by_department(p["branch"]))
+
+
+class PayrollTrendView(DashboardBaseView):
+    def get(self, request):
+        p = self.params(request)
+        return Response(services.payroll_trend(
+            p["range"], p["date"], p["currency"], p["branch"],
+        ))
+
+
+class HiringPipelineView(DashboardBaseView):
+    def get(self, request):
+        self.params(request)  # still validates the query string
+        return Response(services.hiring_pipeline())
