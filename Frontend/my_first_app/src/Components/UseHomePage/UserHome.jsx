@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  useNavigate,
-  useLocation,
-  Outlet,
-} from "react-router-dom";
+import { useNavigate, useLocation, Outlet } from "react-router-dom";
 
 import logoDark from "../../assets/dark.png";
 import logoLight from "../../assets/light.png";
@@ -90,27 +86,21 @@ const UserHome = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
- useEffect(() => {
-  if (
-    location.pathname.startsWith("/crm") &&
-    location.pathname !== "/crm"
-  ) {
-    setCrmMenuOpen(true);
-  }
-}, [location.pathname]);
+  useEffect(() => {
+    if (location.pathname.startsWith("/crm") && location.pathname !== "/crm") {
+      setCrmMenuOpen(true);
+    }
+  }, [location.pathname]);
 
- useEffect(() => {
-  if (location.pathname.startsWith("/hr") && location.pathname !== "/hr") {
-    setHrMenuOpen(true);
-  }
-}, [location.pathname]);
+  useEffect(() => {
+    if (location.pathname.startsWith("/hr") && location.pathname !== "/hr") {
+      setHrMenuOpen(true);
+    }
+  }, [location.pathname]);
 
   // Keep the Home theme synchronized with the saved Login theme.
   useEffect(() => {
-    localStorage.setItem(
-      "orbitLoginTheme",
-      darkMode ? "dark" : "light"
-    );
+    localStorage.setItem("orbitLoginTheme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   // Apply the saved theme when returning to Home.
@@ -205,10 +195,7 @@ const UserHome = () => {
 
           setUser(currentUser);
 
-          localStorage.setItem(
-            "orbitUser",
-            JSON.stringify(currentUser)
-          );
+          localStorage.setItem("orbitUser", JSON.stringify(currentUser));
 
           if (data.access_token) {
             localStorage.setItem("access_token", data.access_token);
@@ -245,9 +232,7 @@ const UserHome = () => {
 
   // Keep the existing user name and role.
   const fullName = user
-    ? [user.first_name, user.last_name]
-        .filter(Boolean)
-        .join(" ")
+    ? [user.first_name, user.last_name].filter(Boolean).join(" ")
     : "";
 
   const mainModules = [
@@ -320,9 +305,7 @@ const UserHome = () => {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
-          ...(accessToken
-            ? { Authorization: `Bearer ${accessToken}` }
-            : {}),
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
       });
     } catch (err) {
@@ -338,42 +321,89 @@ const UserHome = () => {
   };
 
   const renderModule = (module) => {
-  if (module.name !== "CRM" && module.name !== "HR") {
-    return (
-      <button
-        type="button"
-        key={module.path}
-        className={`module-link ${
-          location.pathname === module.path ||
-          location.pathname.startsWith(`${module.path}/`)
-            ? "active"
-            : ""
-        }`}
-        onClick={() => openModule(module.path)}
-        title={collapsed ? module.name : ""}
-      >
-        <img
-          src={module.icon}
-          alt=""
-          className="nav-icon"
-          aria-hidden="true"
-        />
-        {!collapsed && <span>{module.name}</span>}
-      </button>
-    );
-  }
+    if (module.name !== "CRM" && module.name !== "HR") {
+      return (
+        <button
+          type="button"
+          key={module.path}
+          className={`module-link ${
+            location.pathname === module.path ||
+            location.pathname.startsWith(`${module.path}/`)
+              ? "active"
+              : ""
+          }`}
+          onClick={() => openModule(module.path)}
+          title={collapsed ? module.name : ""}
+        >
+          <img
+            src={module.icon}
+            alt=""
+            className="nav-icon"
+            aria-hidden="true"
+          />
+          {!collapsed && <span>{module.name}</span>}
+        </button>
+      );
+    }
 
-  if (module.name === "HR") {
+    if (module.name === "HR") {
+      return (
+        <div className="crm-module-wrapper" key={module.path}>
+          <button
+            type="button"
+            className={`module-link crm-main-link ${
+              location.pathname.startsWith("/hr") ? "active" : ""
+            }`}
+            onClick={() => {
+              navigate("/hr");
+              setHrMenuOpen((prev) => !prev);
+            }}
+            title={collapsed ? module.name : ""}
+          >
+            <img
+              src={module.icon}
+              alt=""
+              className="nav-icon"
+              aria-hidden="true"
+            />
+            {!collapsed && <span>HR</span>}
+          </button>
+
+          {hrMenuOpen && !collapsed && (
+            <div className="crm-submenu">
+              {hrSubModules.map((subModule) => (
+                <button
+                  type="button"
+                  key={subModule.path}
+                  className={`crm-submenu-link ${
+                    location.pathname === subModule.path ||
+                    location.pathname.startsWith(`${subModule.path}/`)
+                      ? "active"
+                      : ""
+                  }`}
+                  onClick={() => navigate(subModule.path)}
+                >
+                  {subModule.icon}
+                  <span>{subModule.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // CRM مع القائمة الفرعية
     return (
       <div className="crm-module-wrapper" key={module.path}>
         <button
           type="button"
           className={`module-link crm-main-link ${
-            location.pathname.startsWith("/hr") ? "active" : ""
+            location.pathname.startsWith("/crm") ? "active" : ""
           }`}
           onClick={() => {
-            navigate("/hr");
-            setHrMenuOpen((prev) => !prev);
+            navigate("/crm");
+            setCrmMenuOpen((prev) => !prev);
           }}
           title={collapsed ? module.name : ""}
         >
@@ -383,12 +413,12 @@ const UserHome = () => {
             className="nav-icon"
             aria-hidden="true"
           />
-          {!collapsed && <span>HR</span>}
+          {!collapsed && <span>CRM</span>}
         </button>
 
-        {hrMenuOpen && !collapsed && (
+        {crmMenuOpen && !collapsed && (
           <div className="crm-submenu">
-            {hrSubModules.map((subModule) => (
+            {crmSubModules.map((subModule) => (
               <button
                 type="button"
                 key={subModule.path}
@@ -397,7 +427,22 @@ const UserHome = () => {
                 }`}
                 onClick={() => navigate(subModule.path)}
               >
-                {subModule.icon}
+                {subModule.name === "View & Edit" && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" />
+                  </svg>
+                )}
+
+                {subModule.name === "Dashboard" && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="1.5" />
+                    <rect x="13" y="3" width="8" height="5" rx="1.5" />
+                    <rect x="13" y="10" width="8" height="11" rx="1.5" />
+                    <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                  </svg>
+                )}
+
                 <span>{subModule.name}</span>
               </button>
             ))}
@@ -405,67 +450,8 @@ const UserHome = () => {
         )}
       </div>
     );
-  }
+  };
 
-  // CRM مع القائمة الفرعية
-  return (
-    <div className="crm-module-wrapper" key={module.path}>
-      <button
-        type="button"
-        className={`module-link crm-main-link ${
-          location.pathname.startsWith("/crm") ? "active" : ""
-        }`}
-        onClick={() => {
-          navigate("/crm");
-          setCrmMenuOpen((prev) => !prev);
-        }}
-        title={collapsed ? module.name : ""}
-      >
-        <img
-          src={module.icon}
-          alt=""
-          className="nav-icon"
-          aria-hidden="true"
-        />
-        {!collapsed && <span>CRM</span>}
-      </button>
-
-      {crmMenuOpen && !collapsed && (
-        <div className="crm-submenu">
-          {crmSubModules.map((subModule) => (
-            <button
-              type="button"
-              key={subModule.path}
-              className={`crm-submenu-link ${
-                location.pathname === subModule.path ? "active" : ""
-              }`}
-              onClick={() => navigate(subModule.path)}
-            >
-              {subModule.name === "View & Edit" && (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" />
-  </svg>
-)}
-
-              {subModule.name === "Dashboard" && (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="3" y="3" width="8" height="8" rx="1.5" />
-                  <rect x="13" y="3" width="8" height="5" rx="1.5" />
-                  <rect x="13" y="10" width="8" height="11" rx="1.5" />
-                  <rect x="3" y="13" width="8" height="8" rx="1.5" />
-                </svg>
-              )}
-
-              <span>{subModule.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-  
   if (loading) {
     return (
       <main className={`home-page ${darkMode ? "dark-mode" : ""}`}>
@@ -481,31 +467,28 @@ const UserHome = () => {
   return (
     <main className={`home-page ${darkMode ? "dark-mode" : ""}`}>
       <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
-       <div className="brand-container">
-  <img
-  className={`home-logo ${collapsed ? "logo-collapsed" : ""}`}
-  src={darkMode ? logoDark : logoLight}
-  alt="Orbit logo"
-/>
+        <div className="brand-container">
+          <img
+            className={`home-logo ${collapsed ? "logo-collapsed" : ""}`}
+            src={darkMode ? logoDark : logoLight}
+            alt="Orbit logo"
+          />
 
-  <button
-    className="collapse-button"
-    type="button"
-    onClick={() => setCollapsed((prev) => !prev)}
-    aria-label="Toggle sidebar"
-    title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-  >
-    {collapsed ? "»" : "«"}
-  </button>
-</div>
-        
+          <button
+            className="collapse-button"
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-label="Toggle sidebar"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? "»" : "«"}
+          </button>
+        </div>
 
         <div className="sidebar-divider" />
 
         <nav className="sidebar-navigation">
-          <div className="main-modules">
-            {mainModules.map(renderModule)}
-          </div>
+          <div className="main-modules">{mainModules.map(renderModule)}</div>
 
           <div className="secondary-modules">
             {otherModules.map(renderModule)}
@@ -540,25 +523,23 @@ const UserHome = () => {
 
         {!collapsed && (
           <div className="sidebar-footer">
-  <div
-    className="profile-card"
-    onClick={() => navigate("/")}
-    role="button"
-    tabIndex={0}
-    onKeyDown={(e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        navigate("/");
-      }
-    }}
-  >
-    <div className="profile-info">
-      <strong>{fullName || user.username || "User"}</strong>
+            <div
+              className="profile-card"
+              onClick={() => navigate("/")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  navigate("/");
+                }
+              }}
+            >
+              <div className="profile-info">
+                <strong>{fullName || user.username || "User"}</strong>
 
-      <span>
-        {user.role_name || user.role || "Employee"}
-      </span>
-    </div>
-  </div>
+                <span>{user.role_name || user.role || "Employee"}</span>
+              </div>
+            </div>
 
             <button
               type="button"
@@ -571,95 +552,78 @@ const UserHome = () => {
         )}
       </aside>
 
-     <section className="home-content">
-  {location.pathname === "/home" && (
-    <div className="home-dashboard">
-      <p className="welcome-subtitle">ORBIT ERP</p>
+      <section className="home-content">
+        {location.pathname === "/home" && (
+          <div className="home-dashboard">
+            <p className="welcome-subtitle">ORBIT ERP</p>
 
-      <h1>Welcome to Orbit</h1>
+            <h1>Welcome to Orbit</h1>
 
-      <p className="welcome-message">
-        Hello,{" "}
-        {[
-          user?.first_name,
-          user?.last_name,
-        ]
-          .filter(Boolean)
-          .join(" ") ||
-          user?.full_name ||
-          user?.username ||
-          "User"}
-        ! We're glad to have you here.
-      </p>
-
-      <div className="user-details-card">
-        <div className="user-details-header">
-          <div>
-            <h2>
-              {[
-                user?.first_name,
-                user?.last_name,
-              ]
-                .filter(Boolean)
-                .join(" ") ||
+            <p className="welcome-message">
+              Hello,{" "}
+              {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
                 user?.full_name ||
                 user?.username ||
                 "User"}
-            </h2>
-
-            <p className="user-role">
-              {user?.role_name ||
-                (typeof user?.role === "string"
-                  ? user.role
-                  : null) ||
-                user?.user_type ||
-                "Employee"}
+              ! We're glad to have you here.
             </p>
-          </div>
-        </div>
 
-        <div className="details-divider" />
+            <div className="user-details-card">
+              <div className="user-details-header">
+                <div>
+                  <h2>
+                    {[user?.first_name, user?.last_name]
+                      .filter(Boolean)
+                      .join(" ") ||
+                      user?.full_name ||
+                      user?.username ||
+                      "User"}
+                  </h2>
 
-        <h3>Account Details</h3>
-
-        <div className="user-details-grid">
-          {Object.entries(user || {})
-            .filter(
-              ([key, value]) =>
-                !/password|token|secret|cookie|authorization|session|csrf/i.test(
-                  key
-                ) &&
-                value !== null &&
-                value !== undefined &&
-                typeof value !== "object" &&
-                value !== ""
-            )
-            .map(([key, value]) => (
-              <div className="detail-item" key={key}>
-                <span className="detail-label">
-                  {key
-                    .replace(/_/g, " ")
-                    .replace(
-                      /([a-z])([A-Z])/g,
-                      "$1 $2"
-                    )
-                    .replace(/\b\w/g, (letter) =>
-                      letter.toUpperCase()
-                    )}
-                </span>
-
-                <span className="detail-value">
-                  {String(value)}
-                </span>
+                  <p className="user-role">
+                    {user?.role_name ||
+                      (typeof user?.role === "string" ? user.role : null) ||
+                      user?.user_type ||
+                      "Employee"}
+                  </p>
+                </div>
               </div>
-            ))}
-        </div>
-      </div>
-    </div>
-  )}
 
-  <Outlet context={{ user }} />
-</section>
+              <div className="details-divider" />
+
+              <h3>Account Details</h3>
+
+              <div className="user-details-grid">
+                {Object.entries(user || {})
+                  .filter(
+                    ([key, value]) =>
+                      !/password|token|secret|cookie|authorization|session|csrf/i.test(
+                        key
+                      ) &&
+                      value !== null &&
+                      value !== undefined &&
+                      typeof value !== "object" &&
+                      value !== ""
+                  )
+                  .map(([key, value]) => (
+                    <div className="detail-item" key={key}>
+                      <span className="detail-label">
+                        {key
+                          .replace(/_/g, " ")
+                          .replace(/([a-z])([A-Z])/g, "$1 $2")
+                          .replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                      </span>
+
+                      <span className="detail-value">{String(value)}</span>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <Outlet context={{ user }} />
+      </section>
     </main>
   );
 };
