@@ -20,6 +20,7 @@ export default function RecruitmentJobsList({
   jobsState,
   notice,
   onAdd,
+  onEdit,
   onRetry,
   onSelect,
   children,
@@ -81,6 +82,7 @@ export default function RecruitmentJobsList({
                     <th>Position</th>
                     <th>Openings</th>
                     <th>Recruiter</th>
+                    <th aria-label="Actions" />
                   </tr>
                 </thead>
                 <tbody>
@@ -110,6 +112,21 @@ export default function RecruitmentJobsList({
                       <td>{job.position__title || "—"}</td>
                       <td>{Number(job.openings) || 0}</td>
                       <td>{recruiterName(job)}</td>
+                      <td className="rb-job-actions">
+                        <button
+                          type="button"
+                          className="rb-job-edit"
+                          aria-label={`Edit ${job.title}`}
+                          title="Edit Recruitment Job"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onEdit(job);
+                          }}
+                          onKeyDown={(event) => event.stopPropagation()}
+                        >
+                          <RecruitIcon name="edit" />
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

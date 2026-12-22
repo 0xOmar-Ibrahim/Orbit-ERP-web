@@ -3,6 +3,12 @@ import React from "react";
 // Icon set from the "Redesign Recruitment Board" design (24px, 1.6 stroke)
 const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
+  edit: (
+    <>
+      <path d="m15 5 4 4" />
+      <path d="M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" />
+    </>
+  ),
   search: (
     <>
       <circle cx="10.5" cy="10.5" r="6.5" />

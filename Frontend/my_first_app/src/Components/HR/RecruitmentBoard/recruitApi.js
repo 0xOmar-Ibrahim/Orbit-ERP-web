@@ -33,6 +33,8 @@ const BRANCH_NAMES = { 1: "Cairo Headquarters", 2: "Alexandria Branch" };
 export const fetchJobs = () => hrFetchAll("recruitment-jobs/");
 export const createRecruitmentJob = (job) =>
   hrRequest("recruitment-jobs/", { method: "POST", body: job });
+export const updateRecruitmentJob = (job) =>
+  hrRequest("recruitment-jobs/", { method: "PATCH", body: job });
 export const fetchApplicants = (jobId) => hrFetchAll("applicants/", { job_id: jobId });
 export const fetchDepartments = () => hrFetchAll("departments/");
 export const fetchPositions = () => hrFetchAll("job-positions/");

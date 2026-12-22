@@ -47,12 +47,31 @@ function employeeLabel(employee) {
   );
 }
 
+function dateValue(value) {
+  return value ? String(value).slice(0, 10) : "";
+}
+
 export default function RecruitmentJobForm({
   lists,
   onCancel,
   onSave,
+  job = null,
 }) {
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState(() =>
+    job
+      ? {
+          title: job.title || "",
+          departmentId: job.department_id ? String(job.department_id) : "",
+          positionId: job.position_id ? String(job.position_id) : "",
+          openings: String(job.openings || 1),
+          recruiterId: job.recruiter_id ? String(job.recruiter_id) : "",
+          status: job.status || "draft",
+          openedAt: dateValue(job.opened_at),
+          closedAt: dateValue(job.closed_at),
+          description: job.description || "",
+        }
+      : INITIAL_VALUES
+  );
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -62,14 +81,20 @@ export default function RecruitmentJobForm({
     [lists.departments, lists.employees]
   );
   const positions = useMemo(
-    () =>
-      lists.positions.filter(
-        (position) =>
-          !values.departmentId ||
-          !position.department_id ||
-          String(position.department_id) === values.departmentId
-      ),
-    [lists.positions, values.departmentId]
+    () => {
+      const availablePositions = job
+        ? lists.positions
+        : lists.positions.filter((position) => position.active !== false);
+      return job
+        ? availablePositions
+        : availablePositions.filter(
+            (position) =>
+              !values.departmentId ||
+              !position.department_id ||
+              String(position.department_id) === values.departmentId
+          );
+    },
+    [job, lists.positions, values.departmentId]
   );
 
   const update = (key, value) => {
@@ -96,6 +121,29 @@ export default function RecruitmentJobForm({
       ...current,
       departmentId,
       positionId: positionIsAvailable ? current.positionId : "",
+    }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.department_id;
+      delete next.position_id;
+      return next;
+    });
+    setFormError("");
+  };
+
+  const changePosition = (positionId) => {
+    const position = lists.positions.find(
+      (item) => String(item.position_id) === positionId
+    );
+    if (!position?.department_id) {
+      update("positionId", positionId);
+      return;
+    }
+
+    setValues((current) => ({
+      ...current,
+      positionId,
+      departmentId: String(position.department_id),
     }));
     setErrors((current) => {
       const next = { ...current };
@@ -193,7 +241,7 @@ export default function RecruitmentJobForm({
           <select
             className="rb-control"
             value={values.positionId}
-            onChange={(event) => update("positionId", event.target.value)}
+            onChange={(event) => changePosition(event.target.value)}
             disabled={saving}
           >
             <option value="">Select position</option>
@@ -301,7 +349,7 @@ export default function RecruitmentJobForm({
             Cancel
           </button>
           <button className="rb-btn rb-btn-primary" disabled={saving}>
-            {saving ? "Saving…" : "Add Recruitment Job"}
+            {saving ? "Saving…" : job ? "Save Changes" : "Add Recruitment Job"}
           </button>
         </div>
       </div>

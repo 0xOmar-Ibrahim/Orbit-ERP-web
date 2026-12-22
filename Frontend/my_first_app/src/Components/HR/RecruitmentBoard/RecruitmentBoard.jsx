@@ -12,6 +12,7 @@ import {
   STAGE_LABEL,
   branchesFrom,
   createRecruitmentJob,
+  updateRecruitmentJob,
   fetchApplicants,
   fetchDepartments,
   fetchEmployees,
@@ -81,6 +82,7 @@ export default function RecruitmentBoard() {
   const [query, setQuery] = useState("");
   const [form, setForm] = useState(null);
   const [jobFormOpen, setJobFormOpen] = useState(false);
+  const [jobToEdit, setJobToEdit] = useState(null);
   const [detail, setDetail] = useState(null);
   const [hireFor, setHireFor] = useState(null);
   const [menu, setMenu] = useState(null);
@@ -129,7 +131,7 @@ export default function RecruitmentBoard() {
         const value = (r) => (r.status === "fulfilled" ? r.value : []);
         setLists({
           departments: value(departments).filter((d) => d.active !== false),
-          positions: value(positions).filter((p) => p.active !== false),
+          positions: value(positions),
           schedules: value(schedules).filter((s) => s.active !== false),
           employees: value(employees),
           branches: branchesFrom(value(employees)),
@@ -254,7 +256,7 @@ export default function RecruitmentBoard() {
 
   async function saveNewRecruitmentJob(payload) {
     const result = await createRecruitmentJob(payload);
-    setJobFormOpen(false);
+    closeRecruitmentJobForm();
 
     const rows = await loadJobs();
     if (!rows) {
@@ -266,6 +268,24 @@ export default function RecruitmentBoard() {
     if (result.job_id && (!isHRRecruitment || jobId)) {
       navigate(`${recruitmentBasePath}/${result.job_id}`);
     }
+  }
+
+  function closeRecruitmentJobForm() {
+    setJobFormOpen(false);
+    setJobToEdit(null);
+  }
+
+  async function saveEditedRecruitmentJob(payload, editingJob) {
+    await updateRecruitmentJob({ job_id: editingJob.job_id, ...payload });
+    closeRecruitmentJobForm();
+
+    const rows = await loadJobs();
+    if (!rows) {
+      setNotice("Recruitment job updated, but the job list could not be refreshed.");
+      return;
+    }
+
+    setNotice("Recruitment job updated.");
   }
 
   function cancelForm() {
@@ -371,15 +391,25 @@ export default function RecruitmentBoard() {
 
   const recruitmentJobModal = jobFormOpen ? (
     <RecruitModal
-      title="Add Recruitment Job"
-      subtitle="Create a job opening and assign its hiring team."
-      onClose={() => setJobFormOpen(false)}
+      title={jobToEdit ? "Edit Recruitment Job" : "Add Recruitment Job"}
+      subtitle={
+        jobToEdit
+          ? "Update the job opening and its hiring details."
+          : "Create a job opening and assign its hiring team."
+      }
+      onClose={closeRecruitmentJobForm}
       variant="applicant"
     >
       <RecruitmentJobForm
+        key={jobToEdit ? jobToEdit.job_id : "new"}
         lists={lists}
-        onCancel={() => setJobFormOpen(false)}
-        onSave={saveNewRecruitmentJob}
+        job={jobToEdit}
+        onCancel={closeRecruitmentJobForm}
+        onSave={(payload) =>
+          jobToEdit
+            ? saveEditedRecruitmentJob(payload, jobToEdit)
+            : saveNewRecruitmentJob(payload)
+        }
       />
     </RecruitModal>
   ) : null;
@@ -390,7 +420,14 @@ export default function RecruitmentBoard() {
         jobs={jobs}
         jobsState={jobsState}
         notice={notice}
-        onAdd={() => setJobFormOpen(true)}
+        onAdd={() => {
+          setJobToEdit(null);
+          setJobFormOpen(true);
+        }}
+        onEdit={(selectedJob) => {
+          setJobToEdit(selectedJob);
+          setJobFormOpen(true);
+        }}
         onRetry={loadJobs}
         onSelect={(selectedJob) =>
           navigate(`${recruitmentBasePath}/${selectedJob.job_id}`)
