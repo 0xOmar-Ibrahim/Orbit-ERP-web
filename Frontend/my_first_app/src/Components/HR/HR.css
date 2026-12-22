@@ -279,6 +279,10 @@
   cursor: pointer;
 }
 
+.hr-profile-actions .hr-btn {
+  font-weight: 400;
+}
+
 .hr-btn svg {
   width: 14px;
   height: 14px;
@@ -412,7 +416,7 @@
 
   box-sizing: border-box;
   width: 100%;
-  max-width: 900px;
+  max-width: 700px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
 
@@ -438,7 +442,9 @@
   justify-content: space-between;
 
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--form-border);
 }
 
 .hr-modal-head h2 {
@@ -515,8 +521,8 @@
 }
 
 .hr-modal-field > span {
-  color: var(--form-accent);
-  font-size: 13px;
+  color: var(--form-text);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -532,9 +538,9 @@
 
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 40px;
 
-  padding: 11px 12px;
+  padding: 10px 12px;
 
   border: 1px solid var(--form-border);
   border-radius: 8px;

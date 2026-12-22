@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import "./HR.css";
 import { apiRequest } from "../../Services/api";
+import { isRunningContract } from "./Contracts/contractUtils";
+import { hrFetchAll, recordsForEmployee } from "./shared/hrRequest";
 
 const getTabs = (employeeId) => {
   const base = `/hr/${encodeURIComponent(employeeId)}`;
@@ -215,7 +217,7 @@ export default function HR() {
   const [referenceDataError, setReferenceDataError] = useState("");
 
   const [user, setUser] = useState(null);
-  const [hasRunningContract, setHasRunningContract] = useState(false);
+  const [hasRunningContract, setHasRunningContract] = useState(null);
   const [formError, setFormError] = useState("");
   const [formSuccess, setFormSuccess] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -224,6 +226,7 @@ export default function HR() {
     async function loadEmployeeData() {
       try {
         setLoading(true);
+        setHasRunningContract(null);
         if (employeeId && !/^\d+$/.test(employeeId)) {
           setDetails(null);
           return;
@@ -244,7 +247,9 @@ export default function HR() {
           empId
             ? apiRequest(`/auth/employee/?employee_id=${encodeURIComponent(empId)}&page_size=1`)
             : Promise.resolve(null),
-          apiRequest("/hr/contracts/"),
+          empId
+            ? hrFetchAll("contracts/", { employee_id: empId })
+            : Promise.resolve([]),
           loadEmployeeDirectory(),
           apiRequest("/hr/work-schedules/?page_size=100"),
           loadAllPages("/hr/departments/"),
@@ -348,17 +353,8 @@ export default function HR() {
         );
 
         if (contractsRes.status === "fulfilled") {
-          const list = listFrom(contractsRes.value);
-
-          const empContracts = empId
-            ? list.filter((item) => String(item.employee_id) === String(empId))
-            : list;
-
-          const isRunning = empContracts.some((item) => {
-            const s = (item.status || "").toLowerCase();
-            return s === "running" || s === "active";
-          });
-          setHasRunningContract(isRunning);
+          const empContracts = recordsForEmployee(contractsRes.value, empId);
+          setHasRunningContract(empContracts.some(isRunningContract));
         }
       } catch (err) {
         console.error("Failed to load employee details:", err);
@@ -635,10 +631,12 @@ export default function HR() {
                   <span className="hr-contract-pill">
                     <i />
                     {loading
-                      ? "Checking contract..."
+                      ? "Checking Contract..."
+                      : hasRunningContract === null
+                      ? "Contract Status Unavailable"
                       : hasRunningContract
-                      ? "Contract running"
-                      : "No running contract"}
+                      ? "Contract Running"
+                      : "No Running Contract"}
                   </span>
                 </div>
 
@@ -673,7 +671,7 @@ export default function HR() {
                 onClick={openEditor}
                 disabled={loading}
               >
-                Edit profile
+                Edit Profile
               </button>
             </div>
           </header>

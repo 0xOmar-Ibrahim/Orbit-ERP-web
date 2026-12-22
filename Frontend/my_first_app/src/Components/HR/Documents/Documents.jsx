@@ -238,7 +238,7 @@ export default function Documents() {
           <h2>Documents</h2>
 
           <p>
-            Manage contracts, identification, and certifications.
+            Manage Contracts, identification, and certifications.
           </p>
         </div>
 

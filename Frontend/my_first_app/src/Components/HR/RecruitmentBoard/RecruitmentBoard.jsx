@@ -3,12 +3,15 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import "./RecruitmentBoard.css";
 import RecruitIcon from "./RecruitIcon";
 import { RecruitModal } from "./RecruitModal";
+import RecruitmentJobForm from "./RecruitmentJobForm";
+import RecruitmentJobsList from "./RecruitmentJobsList";
 import ApplicantForm from "./ApplicantForm";
 import HireDialog from "./HireDialog";
 import {
   STAGES,
   STAGE_LABEL,
   branchesFrom,
+  createRecruitmentJob,
   fetchApplicants,
   fetchDepartments,
   fetchEmployees,
@@ -77,6 +80,7 @@ export default function RecruitmentBoard() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [form, setForm] = useState(null);
+  const [jobFormOpen, setJobFormOpen] = useState(false);
   const [detail, setDetail] = useState(null);
   const [hireFor, setHireFor] = useState(null);
   const [menu, setMenu] = useState(null);
@@ -136,12 +140,17 @@ export default function RecruitmentBoard() {
 
   // No job in the URL → open the first open job (or the newest one)
   useEffect(() => {
-    if (jobId || jobsState !== "ready" || !jobs.length) return;
+    if (
+      jobId ||
+      isHRRecruitment ||
+      jobsState !== "ready" ||
+      !jobs.length
+    ) return;
     const first = jobs.find((j) => j.status === "open") || jobs[0];
     navigate(`${recruitmentBasePath}/${first.job_id}`, {
       replace: true,
     });
-  }, [jobId, jobs, jobsState, navigate, recruitmentBasePath]);
+  }, [isHRRecruitment, jobId, jobs, jobsState, navigate, recruitmentBasePath]);
   useEffect(() => {
     setQuery("");
     setEmpty(false);
@@ -171,8 +180,7 @@ export default function RecruitmentBoard() {
 
   const blank = (stage = "new") => ({
     id: null,
-    jobId: null,
-    job: job && job.status === "open" ? job.title : "",
+    jobId: job && job.status === "open" ? job.job_id : null,
     first: "",
     last: "",
     email: "",
@@ -188,7 +196,6 @@ export default function RecruitmentBoard() {
   const toForm = (a) => ({
     id: a.applicant_id,
     jobId: a.job_id,
-    job: a.job__title || job?.title || "",
     first: a.first_name || "",
     last: a.last_name || "",
     email: a.email || "",
@@ -245,6 +252,22 @@ export default function RecruitmentBoard() {
     else loadApplicants({ quiet: true });
   }
 
+  async function saveNewRecruitmentJob(payload) {
+    const result = await createRecruitmentJob(payload);
+    setJobFormOpen(false);
+
+    const rows = await loadJobs();
+    if (!rows) {
+      setNotice("Recruitment job added, but the job list could not be refreshed.");
+      return;
+    }
+
+    setNotice("Recruitment job added.");
+    if (result.job_id && (!isHRRecruitment || jobId)) {
+      navigate(`${recruitmentBasePath}/${result.job_id}`);
+    }
+  }
+
   function cancelForm() {
     closeAll();
     // A new applicant may have been saved before a failed hire step
@@ -270,35 +293,113 @@ export default function RecruitmentBoard() {
   const openPositions = job ? Math.max((Number(job.openings) || 0) - hiredCount, 0) : 0;
   const boardLoading = loading || jobsState === "loading";
 
-  const header = (
-    <header className="rb-header">
-      <div className="rb-header-inner">
-        <div className="rb-header-left">
-        <Link
-  to={recruitmentBasePath}
-  aria-label="Recruit home"
-  className="rb-brand"
->
-            <span className="rb-brand-icon">
-              <RecruitIcon name="case" />
-            </span>
-            <span className="rb-brand-text">
-              recruit<span>.</span>
-            </span>
-          </Link>
-          <div className="rb-header-module">
-            <RecruitIcon name="case" className="rb-blue" /> Recruitment
-          </div>
-        </div>
-        <div className="rb-header-right">
-          <span className="rb-workspace">People workspace</span>
-          <span aria-label="Workspace: People team" className="rb-avatar">
-            PT
-          </span>
-        </div>
+  const backToJobs = jobId ? (
+    <div className="rb-back-row">
+      <Link to={recruitmentBasePath} className="rb-back-to-jobs">
+        <span className="rb-back-icon" aria-hidden="true">«</span>
+        Back to Recruitment Jobs
+      </Link>
+    </div>
+  ) : null;
+
+  const pageHeading = (
+    <header className="rb-page-heading">
+      <div>
+        <p className="rb-eyebrow">Talent acquisition</p>
+        <h1 className="rb-title">Recruitment</h1>
+        <p className="rb-page-description">
+          Manage job openings and move applicants through the hiring process.
+        </p>
+      </div>
+      <div className="rb-page-heading-actions">
+        {job && (
+          <>
+            <div className="rb-job-switch" ref={jobMenuRef}>
+              <button
+                type="button"
+                className="rb-job-picker"
+                aria-haspopup="listbox"
+                aria-expanded={jobMenu}
+                aria-label={`${job.title}. Switch job`}
+                onClick={() => setJobMenu((v) => !v)}
+              >
+                {job.title}
+                <RecruitIcon name="down" className="rb-icon-xs" />
+              </button>
+              {jobMenu && (
+                <div
+                  className="rb-menu rb-job-menu"
+                  role="listbox"
+                  aria-label="Recruitment jobs"
+                >
+                  {jobs.map((j) => (
+                    <button
+                      key={j.job_id}
+                      type="button"
+                      role="option"
+                      aria-selected={j.job_id === job.job_id}
+                      className={`rb-menu-item ${
+                        j.job_id === job.job_id ? "selected" : ""
+                      }`}
+                      onClick={() => {
+                        setJobMenu(false);
+                        navigate(`${recruitmentBasePath}/${j.job_id}`);
+                      }}
+                    >
+                      <span className="rb-job-title">{j.title}</span>
+                      <span className="rb-job-status">
+                        {STATUS_LABEL[j.status] || j.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className="rb-btn rb-btn-primary"
+              onClick={() => setForm(blank())}
+            >
+              <RecruitIcon name="plus" />
+              Add Applicant
+            </button>
+          </>
+        )}
       </div>
     </header>
   );
+
+  const recruitmentJobModal = jobFormOpen ? (
+    <RecruitModal
+      title="Add Recruitment Job"
+      subtitle="Create a job opening and assign its hiring team."
+      onClose={() => setJobFormOpen(false)}
+      variant="applicant"
+    >
+      <RecruitmentJobForm
+        lists={lists}
+        onCancel={() => setJobFormOpen(false)}
+        onSave={saveNewRecruitmentJob}
+      />
+    </RecruitModal>
+  ) : null;
+
+  if (isHRRecruitment && !jobId) {
+    return (
+      <RecruitmentJobsList
+        jobs={jobs}
+        jobsState={jobsState}
+        notice={notice}
+        onAdd={() => setJobFormOpen(true)}
+        onRetry={loadJobs}
+        onSelect={(selectedJob) =>
+          navigate(`${recruitmentBasePath}/${selectedJob.job_id}`)
+        }
+      >
+        {recruitmentJobModal}
+      </RecruitmentJobsList>
+    );
+  }
 
   // No job to show yet (loading / failed / none exist / unknown id)
   if (!job) {
@@ -308,8 +409,9 @@ export default function RecruitmentBoard() {
     else if (jobsState === "ready" && jobId) message = "This recruitment job was not found.";
     return (
       <div className="rb-page">
-        {header}
         <main className="rb-main">
+          {backToJobs}
+          {pageHeading}
           <div className="rb-state" role={jobsState === "error" ? "alert" : "status"}>
             <RecruitIcon name="case" className="rb-blue" />
             <p>{message}</p>
@@ -328,79 +430,16 @@ export default function RecruitmentBoard() {
             )}
           </div>
         </main>
+        {recruitmentJobModal}
       </div>
     );
   }
 
   return (
     <div className="rb-page">
-      {header}
       <main className="rb-main">
-        <div className="rb-crumbs">
-          <span>Recruitment</span>
-          <RecruitIcon name="chevron" className="rb-icon-xs" />
-          <span>Job positions</span>
-          <RecruitIcon name="chevron" className="rb-icon-xs" />
-          <div className="rb-job-switch" ref={jobMenuRef}>
-            <button
-              type="button"
-              className="rb-crumb-current"
-              aria-haspopup="listbox"
-              aria-expanded={jobMenu}
-              aria-label={`${job.title}. Switch job`}
-              onClick={() => setJobMenu((v) => !v)}
-            >
-              {job.title}
-              <RecruitIcon name="down" className="rb-icon-xs" />
-            </button>
-            {jobMenu && (
-              <div className="rb-menu rb-job-menu" role="listbox" aria-label="Recruitment jobs">
-                {jobs.map((j) => (
-                  <button
-                    key={j.job_id}
-                    type="button"
-                    role="option"
-                    aria-selected={j.job_id === job.job_id}
-                    className={`rb-menu-item ${j.job_id === job.job_id ? "selected" : ""}`}
-                    onClick={() => {
-                      setJobMenu(false);
-                      navigate(`${recruitmentBasePath}/${j.job_id}`);
-                    }}
-                  >
-                    <span className="rb-job-title">{j.title}</span>
-                    <span className="rb-job-status">{STATUS_LABEL[j.status] || j.status}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="rb-title-row">
-          <div>
-            <div className="rb-eyebrow-row">
-              <span className="rb-eyebrow">Job position</span>
-              <span className="rb-code">JOB-{pad(job.job_id)}</span>
-            </div>
-            <h1 className="rb-title">{job.title}</h1>
-            <div className="rb-meta">
-              <span>{job.department__department_name || "No department"}</span>
-              <span>·</span>
-              <span>
-                {job.openings} {Number(job.openings) === 1 ? "opening" : "openings"}
-              </span>
-              <span>·</span>
-              <span className={`rb-status ${job.status}`}>
-                <span />
-                {STATUS_LABEL[job.status] || job.status}
-              </span>
-            </div>
-          </div>
-          <button type="button" className="rb-btn rb-btn-primary" onClick={() => setForm(blank())}>
-            <RecruitIcon name="plus" />
-            Add applicant
-          </button>
-        </div>
+        {backToJobs}
+        {pageHeading}
 
         <div className="rb-stats">
           {[
@@ -488,7 +527,7 @@ export default function RecruitmentBoard() {
                     </h3>
                     <button
                       type="button"
-                      aria-label={`Add applicant to ${STAGE_LABEL[stage]}`}
+                      aria-label={`Add Applicant to ${STAGE_LABEL[stage]}`}
                       className="rb-column-add"
                       onClick={() => setForm(blank(stage))}
                     >
@@ -614,11 +653,14 @@ export default function RecruitmentBoard() {
         </div>
       )}
 
+      {recruitmentJobModal}
+
       {form && (
         <RecruitModal
-          title={form.id ? "Edit applicant" : "Add applicant"}
+          title={form.id ? "Edit Applicant" : "Add Applicant"}
           subtitle="A new connection. A potential great hire."
           onClose={cancelForm}
+          variant="applicant"
         >
           <ApplicantForm
             initial={form}

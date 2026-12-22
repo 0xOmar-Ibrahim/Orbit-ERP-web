@@ -39,7 +39,7 @@ export function SelectInput({ value, onChange, options, placeholder }) {
  * Cancel / Save changes, and a "Saved successfully" state.
  * onDelete (optional) asks for a second click before it runs.
  */
-export default function HrModal({ eyebrow, title, saving, saved, error, onClose, onSubmit, onDelete, children }) {
+export default function HrModal({ eyebrow, title, saving, saved, error, onClose, onSubmit, onDelete, className = "", children }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function HrModal({ eyebrow, title, saving, saved, error, onClose,
 
   return (
     <div className="att-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}>
-      <div className="att-modal" role="dialog" aria-modal="true" aria-labelledby="hr-modal-title">
+      <div className={`att-modal ${className}`} role="dialog" aria-modal="true" aria-labelledby="hr-modal-title">
         <div className="att-modal-head">
           <div>
             <p className="att-eyebrow">{eyebrow}</p>
@@ -99,7 +99,7 @@ export default function HrModal({ eyebrow, title, saving, saved, error, onClose,
                 Cancel
               </button>
               <button type="submit" className="att-button primary" disabled={saving}>
-                {saving ? "Saving..." : "Save changes"}
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>

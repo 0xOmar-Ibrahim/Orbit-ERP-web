@@ -32,9 +32,10 @@ export default function HireDialog({ applicant, job, lists, onClose, onHired }) 
 
   return (
     <RecruitModal
-      title="Hire applicant"
+      title="Hire Applicant"
       subtitle={`${applicant.first_name} ${applicant.last_name} · ${applicant.job__title || job?.title || ""}`}
       onClose={onClose}
+      variant="hire"
     >
       <form noValidate onSubmit={submit}>
         <div className="rb-form-grid">
@@ -54,13 +55,12 @@ export default function HireDialog({ applicant, job, lists, onClose, onHired }) 
           />
         </div>
         <div className="rb-form-foot">
-          <span className="rb-hint">* Required fields</span>
           <div className="rb-foot-actions">
             <button type="button" className="rb-btn rb-btn-secondary" onClick={onClose}>
               Cancel
             </button>
             <button className="rb-btn rb-btn-primary" disabled={saving}>
-              {saving ? "Hiring…" : "Hire applicant"}
+              {saving ? "Hiring…" : "Hire Applicant"}
             </button>
           </div>
         </div>

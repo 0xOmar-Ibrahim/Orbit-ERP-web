@@ -40,9 +40,6 @@ import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
 
-// Recruitment Organization
-import Organization from "./HR/RecruitmentBoard/Organization";
-
 function ProtectedRoute() {
   const user = localStorage.getItem("orbitUser");
   const authMethod = sessionStorage.getItem("orbitAuthMethod");
@@ -103,13 +100,6 @@ class App extends Component {
               path="hr/recruitment-board/:jobId"
               element={<RecruitmentBoard />}
             />
-
-            {/* HR Recruitment Organization */}
-            <Route path="organization" element={<Organization />} />
-
-            {/* Recruitment */}
-            <Route path="recruitment" element={<RecruitmentBoard />} />
-            <Route path="recruitment/:jobId" element={<RecruitmentBoard />} />
 
             {/* Selected Employee Details and Tabs */}
             <Route path="hr/:employeeId" element={<HR />}>

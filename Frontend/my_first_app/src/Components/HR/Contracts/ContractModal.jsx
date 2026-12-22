@@ -48,7 +48,7 @@ export default function ContractModal({
     if (startDate && endDate && endDate <= startDate) next.end_date = "End date must be later than start date";
     if (wage !== "" && (!Number.isFinite(Number(wage)) || Number(wage) < 0)) next.wage = "Enter a valid amount (0 or more)";
     if (status === "running" && runningId && runningId !== contract?.contract_id) {
-      next.status = "This employee already has a running contract";
+      next.status = "A Running Contract already exists for this employee.";
     }
 
     setErrors(next);
@@ -75,8 +75,9 @@ export default function ContractModal({
 
   return (
     <HrModal
+      className="hr-contract-modal"
       eyebrow={employeeLabel}
-      title={editing ? "Edit contract" : "Add contract"}
+      title={editing ? "Edit Contract" : "Add Contract"}
       saving={saving}
       saved={saved}
       error={formError}
@@ -106,6 +107,7 @@ export default function ContractModal({
         </Field>
         <Field label="End date" error={errors.end_date}>
           <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => change(setEndDate, "end_date")(e.target.value)} />
+          {!endDate && <small className="hr-contract-end-date-note">No end date set.</small>}
         </Field>
         <Field label="Work schedule" required={schedules.length > 0} error={errors.schedule_id || errors.schedule}>
           <SelectInput

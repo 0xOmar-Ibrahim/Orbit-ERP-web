@@ -73,7 +73,7 @@ export default function HireFields({ value, onChange, errors = {}, lists }) {
   return (
     <>
       <div className="rb-span-2 rb-hire-head">
-        <p className="rb-hire-title">Hired employee</p>
+        <p className="rb-hire-title">Hired Employee</p>
         <p className="rb-hint">Hiring creates the employee record from these details.</p>
       </div>
       <RecruitField label="Work email" required error={errors.work_email}>

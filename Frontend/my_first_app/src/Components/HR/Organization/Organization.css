@@ -2,15 +2,15 @@
   --org-panel: var(--sidebar-bg, #ffffff);
   --org-background: var(--home-bg, #f8fafc);
   --org-text: var(--text-color, #172033);
-  --org-muted: var(--muted-color, #7b8495);
-  --org-border: var(--border-color, #e5e9f0);
+  --org-muted: var(--muted-color, #64748b);
+  --org-border: var(--border-color, #e2e8f0);
   --org-accent: var(--accent-color, #2563eb);
 
   box-sizing: border-box;
   width: 100%;
   height: 100vh;
   min-height: 0;
-  padding: 30px 35px;
+  padding: 32px clamp(20px, 4.5vw, 52px) 64px;
   overflow: auto;
   color: var(--org-text);
   background: var(--org-background);
@@ -28,7 +28,7 @@
 }
 
 .hr-org-eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 11px;
   color: var(--org-accent);
   font-size: 11px;
   font-weight: 800;
@@ -439,13 +439,14 @@
 
 @media (max-width: 700px) {
   .hr-organization-page {
-    padding: 24px 20px;
+    padding: 24px 20px 36px;
   }
 
   .hr-org-heading {
     align-items: stretch;
     flex-direction: column;
     gap: 18px;
+    margin-bottom: 22px;
   }
 
   .hr-org-actions {

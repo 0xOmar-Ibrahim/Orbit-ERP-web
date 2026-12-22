@@ -12,6 +12,7 @@ import {
   collectChoices,
   formatDate,
   formatMoney,
+  isRunningContract,
   labelOf,
   sortContracts,
   statusTone,
@@ -53,7 +54,10 @@ export default function Contracts() {
     load();
   }, [load]);
 
-  const runningId = useMemo(() => contracts.find((c) => c.status === "running")?.contract_id ?? null, [contracts]);
+  const runningId = useMemo(
+    () => contracts.find(isRunningContract)?.contract_id ?? null,
+    [contracts]
+  );
 
   const save = async (payload, isEdit) => {
     if (isEdit) await hrRequest("contracts/", { method: "PATCH", body: payload });
@@ -77,7 +81,7 @@ export default function Contracts() {
           copy="Review current and previous employment agreements."
         >
           <button type="button" className="att-button primary" onClick={() => setModal({ contract: null })} disabled={!employeeId}>
-            <Icon name="plus" size={17} /> Add contract
+            <Icon name="plus" size={17} /> Add Contract
           </button>
         </SectionHeading>
 
@@ -86,7 +90,7 @@ export default function Contracts() {
         {loading && employeeId ? (
           <Loading />
         ) : !contracts.length ? (
-          <Empty title="No contracts found" copy="There are no employment agreements for this employee yet." />
+          <Empty title="No Contracts Found" copy="There are no employment agreements for this employee yet." />
         ) : (
           <section className="att-card att-table-card">
             <div className="att-data-table hr-contracts-table">
@@ -103,7 +107,7 @@ export default function Contracts() {
                 return (
                   <div
                     key={c.contract_id}
-                    className={`att-row att-attendance-row ${c.status === "running" ? "selected" : ""}`}
+                    className={`att-row att-attendance-row ${isRunningContract(c) ? "selected" : ""}`}
                     role="button"
                     tabIndex={0}
                     onClick={open}
@@ -116,7 +120,7 @@ export default function Contracts() {
                     aria-label={`Open ${c.contract_number}`}
                   >
                     <span data-label="Contract">
-                      <b>{c.position__title || "Employment contract"}</b>
+                      <b>{c.position__title || "Employment Contract"}</b>
                       <small>
                         {c.contract_number} · {labelOf(CONTRACT_TYPES, c.contract_type)}
                       </small>

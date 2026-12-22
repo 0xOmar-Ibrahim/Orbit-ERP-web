@@ -8,8 +8,6 @@ import projectManagerIcon from "../../assets/projectmanager.svg";
 import crmIcon from "../../assets/crm.svg";
 import financeIcon from "../../assets/finance.svg";
 import hrIcon from "../../assets/hr.svg";
-import organizationIcon from "../../assets/organization.svg";
-import recruitmentIcon from "../../assets/recruitment.svg";
 import analyticsIcon from "../../assets/analytics.svg";
 import notificationIcon from "../../assets/notification.svg";
 import tasksIcon from "../../assets/tasks.svg";
@@ -255,16 +253,6 @@ const UserHome = () => {
       name: "HR",
       path: "/hr",
       icon: hrIcon,
-    },
-    {
-      name: "Organization",
-      path: "/organization",
-      icon: organizationIcon,
-    },
-    {
-      name: "Recruitment",
-      path: "/recruitment",
-      icon: recruitmentIcon,
     },
     {
       name: "Reports & Analytics",
@@ -524,7 +512,7 @@ const UserHome = () => {
         {!collapsed && (
           <div className="sidebar-footer">
             <div
-              className="profile-card"
+              className="home-profile-card"
               onClick={() => navigate("/")}
               role="button"
               tabIndex={0}
@@ -534,7 +522,7 @@ const UserHome = () => {
                 }
               }}
             >
-              <div className="profile-info">
+              <div className="home-profile-info">
                 <strong>{fullName || user.username || "User"}</strong>
 
                 <span>{user.role_name || user.role || "Employee"}</span>
@@ -543,7 +531,7 @@ const UserHome = () => {
 
             <button
               type="button"
-              className="logout-button"
+              className="home-logout-button"
               onClick={handleLogout}
             >
               Logout

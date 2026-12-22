@@ -2,7 +2,14 @@ import React, { useEffect, useRef } from "react";
 import RecruitIcon from "./RecruitIcon";
 
 /** Dialog from the design: focus trap, Escape / backdrop to close, body scroll lock */
-export function RecruitModal({ title, subtitle, children, onClose }) {
+export function RecruitModal({
+  title,
+  subtitle,
+  children,
+  onClose,
+  variant = "default",
+}) {
+  const formVariant = variant === "applicant" || variant === "hire";
   const ref = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -44,12 +51,18 @@ export function RecruitModal({ title, subtitle, children, onClose }) {
 
   return (
     <div
-      className="rb-overlay"
+      className={`rb-overlay ${formVariant ? "rb-applicant-overlay" : ""}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="rb-modal-title" className="rb-dialog">
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rb-modal-title"
+        className={`rb-dialog ${formVariant ? "rb-applicant-dialog" : ""}`}
+      >
         <div className="rb-dialog-head">
           <div>
             <h2 id="rb-modal-title">{title}</h2>

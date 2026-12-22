@@ -1,54 +1,52 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
-
 /* =========================================================
    RECRUITMENT BOARD — from the Figma Make design "Redesign Recruitment Board".
    Values are the design's Tailwind classes translated 1:1 to CSS.
    Dark mode = the design's palette; light mode = same layout, light palette.
    ========================================================= */
 
-   .rb-page {
-    --rb-primary: #2068dc;
-    --rb-primary-hover: #1c5cc3;
-    --rb-bg: #f8fafc;
-    --rb-surface: #ffffff;
-    --rb-panel: #e8effc;
-    --rb-line: #d5e0f5;
-    --rb-hover: #dbe7fb;
-    --rb-text: #0b1220;
-    --rb-200: #1e293b;
-    --rb-300: #334155;
-    --rb-400: #64748b;
-    --rb-placeholder: #94a3b8;
-    --rb-hired: #4f8a66;
-    --rb-refused: #b05d5d;
-    --rb-danger: #b42318;
-    --rb-danger-line: #e4a3a3;
-    --rb-overlay: rgba(15, 23, 42, 0.55);
-    --rb-initials-text: #1d4ed8;
-  
-    width: 100%;
-    min-height: 100vh;
-    height: auto;
-    overflow: visible;
-    background: var(--rb-bg);
-    color: var(--rb-text);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
+.rb-page {
+  --rb-primary: var(--accent-color, #2563eb);
+  --rb-primary-hover: var(--accent-hover, #1d4ed8);
+  --rb-bg: var(--home-bg, #f8fafc);
+  --rb-surface: var(--sidebar-bg, #ffffff);
+  --rb-panel: var(--active-bg, #dbeafe);
+  --rb-line: var(--border-color, #e2e8f0);
+  --rb-hover: var(--hover-bg, #eff6ff);
+  --rb-text: var(--text-color, #172033);
+  --rb-200: var(--text-color, #1e293b);
+  --rb-300: var(--muted-color, #64748b);
+  --rb-400: var(--muted-color, #64748b);
+  --rb-placeholder: var(--muted-color, #94a3b8);
+  --rb-hired: #4f8a66;
+  --rb-refused: #b05d5d;
+  --rb-danger: #b42318;
+  --rb-danger-line: #e4a3a3;
+  --rb-overlay: rgba(15, 23, 42, 0.55);
+  --rb-initials-text: #1d4ed8;
+
+  width: 100%;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+  background: var(--rb-bg);
+  color: var(--rb-text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
 
 /* dark mode — exact design palette */
 .dark-mode .rb-page {
-  --rb-bg: #000000;
-  --rb-surface: #000000;
-  --rb-panel: #0f2974;
-  --rb-line: #0e2567;
-  --rb-hover: #0e2567;
-  --rb-text: #ffffff;
-  --rb-200: #e5e5e5;
-  --rb-300: #d4d4d4;
-  --rb-400: #a3a3a3;
-  --rb-placeholder: #737373;
+  --rb-bg: var(--home-bg, #0b1220);
+  --rb-surface: var(--sidebar-bg, #111827);
+  --rb-panel: var(--active-bg, #1e3a5f);
+  --rb-line: var(--border-color, #293548);
+  --rb-hover: var(--hover-bg, #1e293b);
+  --rb-text: var(--text-color, #f8fafc);
+  --rb-200: var(--text-color, #e5e7eb);
+  --rb-300: var(--muted-color, #a1afc2);
+  --rb-400: var(--muted-color, #a1afc2);
+  --rb-placeholder: var(--muted-color, #737373);
   --rb-hired: #86ad96;
   --rb-refused: #bd8585;
   --rb-danger: #e5a3a3;
@@ -178,8 +176,7 @@
 .rb-page .rb-card-line:focus-visible,
 .rb-page .rb-column-add:focus-visible,
 .rb-page .rb-menu-item:focus-visible,
-.rb-page .rb-brand:focus-visible,
-.rb-page .rb-crumb-current:focus-visible,
+.rb-page .rb-job-picker:focus-visible,
 .rb-page .rb-link:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--rb-primary);
@@ -236,129 +233,113 @@
   display: none;
 }
 
-/* ---------- header ---------- */
-.rb-header {
+/* ---------- main ---------- */
+.rb-main {
+  margin: 0 auto;
+  max-width: 1600px;
+  padding: 32px clamp(20px, 4.5vw, 52px) 64px;
+}
+
+.rb-back-row {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--rb-line);
 }
 
-.rb-header-inner {
-  margin: 0 auto;
-  display: flex;
-  height: 80px;
-  max-width: 1600px;
+.rb-back-to-jobs {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-}
-
-.rb-header-left {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-
-.rb-page .rb-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-radius: 8px;
-  color: var(--rb-text);
-  text-decoration: none;
-}
-
-.rb-brand-icon {
-  display: flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: var(--rb-primary);
-  color: #fff;
-}
-
-.rb-brand-text {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.rb-brand-text span {
-  color: var(--rb-primary);
-}
-
-.rb-header-module {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  border-left: 1px solid var(--rb-line);
-  padding-left: 32px;
-  font-size: 14px;
-  line-height: 20px;
+  gap: 10px;
   color: var(--rb-300);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
-.rb-header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rb-workspace {
-  display: none;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--rb-400);
-}
-
-.rb-avatar {
+.rb-back-icon {
   display: flex;
   width: 40px;
   height: 40px;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
   border: 1px solid var(--rb-line);
-  background: var(--rb-panel);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
+  border-radius: 50%;
+  color: var(--rb-primary);
+  background: var(--rb-surface);
+  font-family: Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-/* ---------- main ---------- */
-.rb-main {
-  margin: 0 auto;
-  max-width: 1600px;
-  padding: 28px 20px 40px;
+.rb-back-to-jobs:hover {
+  color: var(--rb-primary);
 }
 
-.rb-crumbs {
-  margin-bottom: 36px;
+.rb-back-to-jobs:hover .rb-back-icon {
+  background: var(--rb-hover);
+  border-color: var(--rb-primary);
+  transform: translateX(-2px);
+}
+
+.rb-page-heading {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.rb-page-heading .rb-title {
+  margin: 0;
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -1.2px;
+}
+
+.rb-page-description {
+  margin: 8px 0 0;
   color: var(--rb-400);
+  font-size: 14px;
+}
+
+.rb-page-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .rb-job-switch {
   position: relative;
 }
 
-.rb-page .rb-crumb-current {
+.rb-page .rb-job-picker {
   display: inline-flex;
+  min-height: 40px;
   align-items: center;
-  gap: 6px;
-  border-radius: 6px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--rb-200);
+  gap: 8px;
+  border: 1px solid var(--rb-line);
+  border-radius: 10px;
+  padding: 0 14px;
+  color: var(--rb-text);
+  background: var(--rb-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.rb-page .rb-crumb-current:hover {
-  color: var(--rb-text);
+.rb-page .rb-job-picker:hover {
+  border-color: var(--rb-primary);
 }
 
 .rb-job-menu {
@@ -397,55 +378,169 @@
   color: var(--rb-400);
 }
 
-.rb-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+.rb-jobs-list-card {
+  overflow: hidden;
+  border: 1px solid var(--rb-line);
+  border-radius: 16px;
+  background: var(--rb-surface);
+  box-shadow: 0 5px 22px rgba(15, 23, 42, 0.035);
 }
 
-.rb-eyebrow-row {
-  margin-bottom: 12px;
-  display: flex;
+.rb-jobs-table-wrap {
+  width: 100%;
+  max-height: min(68vh, 680px);
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-primary) transparent;
+}
+
+.rb-jobs-table-wrap::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.rb-jobs-table-wrap::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--rb-primary);
+}
+
+.rb-jobs-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rb-jobs-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rb-jobs-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--rb-400);
+  background: var(--home-bg, #f8fafc);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.rb-jobs-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--rb-line);
+  color: var(--rb-text);
+  background: var(--rb-surface);
+  font-size: 12.5px;
+}
+
+.rb-jobs-table tbody tr {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.rb-jobs-table tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.055);
+}
+
+.rb-jobs-table tbody tr:focus {
+  outline: 2px solid var(--rb-primary);
+  outline-offset: -2px;
+}
+
+.rb-jobs-table .rb-jobs-title {
+  max-width: 260px;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.rb-jobs-status {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  min-height: 25px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--rb-300);
+  background: var(--rb-hover);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.rb-jobs-status-open {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.rb-jobs-status-closed {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.rb-jobs-status-cancelled {
+  color: #b42318;
+  background: #fee2e2;
+}
+
+.dark-mode .rb-jobs-table th {
+  background: #151f30;
+}
+
+.dark-mode .rb-jobs-table td {
+  background: var(--rb-surface);
+}
+
+.dark-mode .rb-jobs-table tbody tr:hover td {
+  background: rgba(96, 165, 250, 0.09);
+}
+
+.dark-mode .rb-jobs-status-open {
+  color: #86efac;
+  background: rgba(22, 101, 52, 0.28);
+}
+
+.dark-mode .rb-jobs-status-closed {
+  color: #fcd34d;
+  background: rgba(146, 64, 14, 0.3);
+}
+
+.dark-mode .rb-jobs-status-cancelled {
+  color: #fca5a5;
+  background: rgba(180, 35, 24, 0.25);
+}
+
+.rb-jobs-list-state {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px;
+  color: var(--rb-400);
+  font-size: 14px;
+  text-align: center;
 }
 
 .rb-eyebrow {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
+  margin: 0 0 11px;
+  color: var(--rb-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--rb-400);
-}
-
-.rb-code {
-  border-radius: 6px;
-  border: 1px solid var(--rb-line);
-  padding: 2px 8px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--rb-400);
 }
 
 .rb-title {
-  font-size: 30px;
-  line-height: 36px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.rb-meta {
-  margin-top: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--rb-400);
+  margin: 0;
 }
 
 .rb-status {
@@ -1119,6 +1214,188 @@
   gap: 12px;
 }
 
+.rb-applicant-overlay {
+  padding: 24px 14px;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.home-page.dark-mode .rb-applicant-overlay {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.rb-applicant-dialog {
+  width: 100%;
+  max-width: 660px;
+  max-height: calc(100vh - 48px);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb-applicant-dialog .rb-dialog-head {
+  padding: 20px 22px 18px;
+}
+
+.rb-applicant-dialog .rb-dialog-head h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rb-applicant-dialog .rb-dialog-head p {
+  margin-top: 7px !important;
+  color: var(--rb-primary);
+  font-size: 12px;
+}
+
+.rb-applicant-dialog .rb-dialog-head .rb-btn {
+  width: 30px;
+  min-height: 30px;
+  flex: 0 0 30px;
+  margin: -5px -7px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--rb-400);
+  background: transparent;
+}
+
+.rb-applicant-dialog .rb-dialog-head .rb-btn:hover {
+  border-color: var(--rb-primary);
+  color: var(--rb-primary);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.rb-applicant-dialog .rb-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 22px 20px;
+}
+
+.rb-applicant-dialog .rb-span-2 {
+  grid-column: span 2;
+}
+
+.rb-applicant-dialog .rb-label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--rb-text);
+  font-size: 12px;
+  line-height: normal;
+  font-weight: 600;
+}
+
+.rb-applicant-dialog .rb-label > span:first-child,
+.rb-applicant-dialog .rb-label-text {
+  margin: 0 !important;
+  color: var(--rb-text);
+  font-size: 12px;
+  line-height: normal;
+  font-weight: 600;
+}
+
+.rb-applicant-dialog .rb-label-text {
+  margin-bottom: 7px !important;
+}
+
+.rb-applicant-dialog .rb-req {
+  color: #dc2626;
+}
+
+.rb-applicant-dialog .rb-control {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--home-bg, #f8fafc);
+  font-size: 12px;
+  line-height: normal;
+  font-weight: 400;
+}
+
+.rb-applicant-dialog select.rb-job-select {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.rb-applicant-dialog select.rb-job-select option {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.rb-applicant-dialog select.rb-job-select option[value=""] {
+  color: var(--rb-400);
+}
+
+.rb-applicant-dialog textarea.rb-control {
+  min-height: 78px;
+  padding: 10px 12px;
+}
+
+.rb-applicant-dialog .rb-control:focus {
+  border-color: var(--rb-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.rb-applicant-dialog .rb-error {
+  margin-top: 0 !important;
+  font-size: 11px;
+  line-height: normal;
+}
+
+.rb-applicant-dialog .rb-drop {
+  display: flex;
+  width: 100%;
+  min-height: 112px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--home-bg, #f8fafc);
+}
+
+.rb-applicant-dialog .rb-drop-empty {
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.rb-applicant-dialog .rb-cv-choose-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.rb-applicant-dialog .rb-drop-title {
+  font-size: 12px;
+}
+
+.rb-applicant-dialog .rb-hire-head .rb-hint {
+  color: var(--rb-primary);
+}
+
+.rb-applicant-dialog .rb-form-foot {
+  justify-content: flex-end;
+  padding: 14px 22px 18px;
+}
+
+.rb-applicant-dialog .rb-foot-actions {
+  gap: 9px;
+}
+
+.rb-applicant-dialog .rb-btn {
+  min-height: 39px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rb-applicant-dialog .rb-foot-actions .rb-btn {
+  padding: 0 15px;
+}
+
 /* detail dialog */
 .rb-detail {
   display: flex;
@@ -1232,15 +1509,6 @@ body {
 
 /* ---------- breakpoints (Tailwind md 768 / lg 1024 / xl 1280) ---------- */
 @media (min-width: 768px) {
-  .rb-header-module,
-  .rb-workspace {
-    display: flex;
-  }
-
-  .rb-title {
-    font-size: 38px;
-  }
-
   .rb-stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1262,24 +1530,49 @@ body {
   }
 }
 
-@media (min-width: 1024px) {
-  .rb-header-inner {
-    padding: 0 40px;
-  }
-
-  .rb-main {
-    padding-left: 40px;
-    padding-right: 40px;
-  }
-}
-
 @media (min-width: 1280px) {
   .rb-board {
     min-width: 0;
   }
 }
 
+@media (max-width: 700px) {
+  .rb-main {
+    padding: 24px 20px 36px;
+  }
+
+  .rb-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .rb-page-heading-actions {
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 520px) {
+  .rb-applicant-dialog .rb-dialog-head,
+  .rb-applicant-dialog .rb-form-grid {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .rb-applicant-dialog .rb-form-foot {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .rb-applicant-dialog .rb-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rb-applicant-dialog .rb-span-2 {
+    grid-column: auto;
+  }
+
   .rb-detail-grid {
     grid-template-columns: minmax(0, 1fr);
   }

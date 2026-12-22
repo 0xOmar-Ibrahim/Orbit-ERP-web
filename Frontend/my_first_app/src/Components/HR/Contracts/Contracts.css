@@ -47,6 +47,106 @@
   -moz-appearance: textfield;
 }
 
+.att-modal.hr-contract-modal {
+  width: min(650px, 100%);
+  padding: 0;
+  border-color: var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  color: var(--text-color, #172033);
+  background: var(--sidebar-bg, #ffffff);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.att-modal.hr-contract-modal .att-modal-head {
+  align-items: center;
+  margin: 0;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.att-modal.hr-contract-modal .att-eyebrow {
+  margin-bottom: 7px;
+  color: var(--accent-color, #2563eb);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.att-modal.hr-contract-modal .att-modal-head h2 {
+  color: var(--text-color, #172033);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.att-modal.hr-contract-modal .att-modal-head button {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  margin: -5px -7px 0 0;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 7px;
+  color: var(--muted-color, #64748b);
+  background: transparent;
+}
+
+.att-modal.hr-contract-modal .att-modal-head button:hover,
+.att-modal.hr-contract-modal .att-modal-head button:focus-visible {
+  border-color: var(--accent-color, #2563eb);
+  color: var(--accent-color, #2563eb);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.att-modal.hr-contract-modal form {
+  padding: 22px 24px 24px;
+}
+
+.att-modal.hr-contract-modal .att-field {
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.att-modal.hr-contract-modal .att-field > span {
+  color: var(--text-color, #172033);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.att-modal.hr-contract-modal .att-field > span b {
+  color: #dc2626;
+}
+
+.att-modal.hr-contract-modal .hr-contract-end-date-note {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted-color, #64748b);
+  font-size: 11px;
+}
+
+.att-modal.hr-contract-modal .att-field input,
+.att-modal.hr-contract-modal .att-field select,
+.att-modal.hr-contract-modal .att-field textarea {
+  border-color: var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  color: var(--text-color, #172033);
+  background: var(--home-bg, #f8fafc);
+  font-size: 13px;
+}
+
+.att-modal.hr-contract-modal .att-field input:focus,
+.att-modal.hr-contract-modal .att-field select:focus,
+.att-modal.hr-contract-modal .att-field textarea:focus {
+  border-color: var(--accent-color, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.att-modal.hr-contract-modal .att-modal-actions {
+  border-color: var(--border-color, #e2e8f0);
+}
+
 @media (max-width: 720px) {
   .att-row > span > small {
     margin: 0;

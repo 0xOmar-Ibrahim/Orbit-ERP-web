@@ -426,11 +426,13 @@ body,
   padding-top: 10px;
 }
 
-.profile-card {
+.home-profile-card {
   display: flex;
   align-items: center;
   width: 100%;
+  height: 58px;
   min-height: 58px;
+  flex: 0 0 58px;
   padding: 10px;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -441,11 +443,11 @@ body,
   transition: background 0.2s ease;
 }
 
-.profile-card:hover {
+.home-profile-card:hover {
   background: var(--active-bg);
 }
 
-.profile-info {
+.home-profile-info {
   display: flex;
   min-width: 0;
   flex: 1;
@@ -453,28 +455,35 @@ body,
   gap: 5px;
 }
 
-.profile-info strong {
+.home-profile-info strong {
   color: var(--text-color);
   font-size: 12px;
   line-height: 1.35;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.profile-info span {
+.home-profile-info span {
   color: var(--muted-color);
   font-size: 11px;
   line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.profile-card {
+.home-profile-card {
   cursor: pointer;
 }
 
 /* Logout Button */
 
-.logout-button {
+.home-logout-button {
   width: 100%;
+  height: 36px;
   min-height: 36px;
+  flex: 0 0 36px;
   padding: 8px 12px;
   border: 1px solid var(--logout-border);
   border-radius: 9px;
@@ -490,7 +499,7 @@ body,
     border-color 0.2s ease;
 }
 
-.logout-button:hover {
+.home-logout-button:hover {
   background: var(--logout-text);
   color: #ffffff;
   border-color: var(--logout-text);
@@ -642,19 +651,19 @@ body,
     height: 32px;
   }
 
-  .profile-card {
+  .home-profile-card {
     padding: 7px;
   }
 
-  .profile-info strong {
+  .home-profile-info strong {
     font-size: 10px;
   }
 
-  .profile-info span {
+  .home-profile-info span {
     font-size: 9px;
   }
 
-  .logout-button {
+  .home-logout-button {
     font-size: 12px;
   }
 
@@ -775,4 +784,14 @@ body,
 .rb-main {
   height: auto;
   overflow: visible;
+}
+
+.home-page > .sidebar {
+  padding-bottom: 10px;
+}
+
+@media (max-width: 520px) {
+  .home-page > .sidebar {
+    padding-bottom: 8px;
+  }
 }

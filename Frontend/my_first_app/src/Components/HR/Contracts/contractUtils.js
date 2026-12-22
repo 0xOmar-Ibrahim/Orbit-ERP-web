@@ -21,6 +21,11 @@ export const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED"].map((c) => 
 
 const STATUS_TONES = { running: "present", expired: "late", draft: "muted", terminated: "absent" };
 
+export const isRunningContract = (contract) =>
+  ["running", "active"].includes(
+    String(contract?.status || "").trim().toLowerCase()
+  );
+
 export const labelOf = (list, value) => list.find((o) => o.value === value)?.label || value || "—";
 
 export const statusTone = (status) => STATUS_TONES[status] || "muted";
@@ -46,7 +51,9 @@ export const formatMoney = (amount, currency) => {
 /** Running contract first, then newest start date first */
 export const sortContracts = (list) =>
   [...list].sort((a, b) => {
-    if ((a.status === "running") !== (b.status === "running")) return a.status === "running" ? -1 : 1;
+    const aIsRunning = isRunningContract(a);
+    const bIsRunning = isRunningContract(b);
+    if (aIsRunning !== bIsRunning) return aIsRunning ? -1 : 1;
     return a.start_date < b.start_date ? 1 : a.start_date > b.start_date ? -1 : 0;
   });
 

@@ -19,7 +19,8 @@
   --department-accent: var(--accent-color, #2563eb);
   --department-hover: var(--accent-hover, #1d4ed8);
 
-  width: min(440px, 100%);
+  width: 100%;
+  max-width: 540px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   border: 1px solid var(--department-border);
@@ -300,7 +301,8 @@
   --position-accent: var(--accent-color, #2563eb);
   --position-hover: var(--accent-hover, #1d4ed8);
 
-  width: min(440px, 100%);
+  width: 100%;
+  max-width: 540px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   border: 1px solid var(--position-border);

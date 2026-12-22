@@ -6,6 +6,7 @@ import {
   hrFetchAll,
   recordsForEmployee,
 } from "../shared/hrRequest";
+import { isRunningContract } from "../Contracts/contractUtils";
 
 function BriefcaseIcon() {
   return (
@@ -52,6 +53,7 @@ export default function Overview() {
   const [contractsList, setContractsList] = useState([]);
   const [documentsList, setDocumentsList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [contractsError, setContractsError] = useState(false);
   const [contractQuery, setContractQuery] = useState("");
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function Overview() {
         setLoading(true);
         setContractsList([]);
         setDocumentsList([]);
+        setContractsError(false);
         const [contractsRes, docsRes] = await Promise.allSettled([
           hrFetchAll("contracts/", { employee_id: employeeId }),
           hrFetchAll("documents/", { employee_id: employeeId }),
@@ -69,6 +72,8 @@ export default function Overview() {
           setContractsList(
             recordsForEmployee(contractsRes.value, employeeId)
           );
+        } else {
+          setContractsError(true);
         }
 
         if (docsRes.status === "fulfilled") {
@@ -78,6 +83,7 @@ export default function Overview() {
         }
       } catch (err) {
         console.error("Overview data fetch failed:", err);
+        setContractsError(true);
       } finally {
         setLoading(false);
       }
@@ -86,10 +92,7 @@ export default function Overview() {
     fetchOverviewData();
   }, [employeeId]);
 
-  const current = contractsList.find((item) => {
-    const s = (item.status || "").toLowerCase();
-    return s === "running" || s === "active";
-  });
+  const current = contractsList.find(isRunningContract);
 
   const expiring = documentsList.filter((item) => {
     if (item.status === "Expiring soon" || item.status === "EXPIRING")
@@ -146,8 +149,16 @@ export default function Overview() {
             <BriefcaseIcon />
           </div>
           <div className="hr-overview-copy">
-            <span>Current contract</span>
-            <strong>{loading ? "..." : current ? "Running" : "None"}</strong>
+            <span>Current Contract</span>
+            <strong>
+              {loading
+                ? "..."
+                : contractsError
+                ? "Unavailable"
+                : current
+                ? "Running"
+                : "None"}
+            </strong>
           </div>
         </div>
 
@@ -175,7 +186,7 @@ export default function Overview() {
             <SearchIcon />
             <input
               type="text"
-              placeholder="Search contracts..."
+              placeholder="Search Contracts..."
               value={contractQuery}
               onChange={(e) => setContractQuery(e.target.value)}
             />
@@ -199,13 +210,18 @@ export default function Overview() {
               {loading ? (
                 <tr>
                   <td colSpan="6" className="hr-contract-empty">
-                    Loading contracts from server...
+                    Loading Contracts from server...
+                  </td>
+                </tr>
+              ) : contractsError ? (
+                <tr>
+                  <td colSpan="6" className="hr-contract-empty">
+                    Unable to load Contracts.
                   </td>
                 </tr>
               ) : filteredContracts.length > 0 ? (
                 filteredContracts.map((c) => {
-                  const isRunning =
-                    c.status === "Running" || c.status === "ACTIVE";
+                  const isRunning = isRunningContract(c);
                   const statusClass = isRunning
                     ? "status-running"
                     : "status-expired";
@@ -243,7 +259,7 @@ export default function Overview() {
               ) : (
                 <tr>
                   <td colSpan="6" className="hr-contract-empty">
-                    No contracts found matching your search.
+                    No matching Contracts found.
                   </td>
                 </tr>
               )}
@@ -254,7 +270,7 @@ export default function Overview() {
         <div className="hr-contracts-table-footer">
           <span>
             Showing {filteredContracts.length} of {contractsList.length}{" "}
-            contracts
+            Contracts
           </span>
           <span>Records synced with Orbit HR Core</span>
         </div>

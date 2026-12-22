@@ -30,9 +30,10 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
   const fileRef = useRef(null);
   const savedId = useRef(initial.id);
 
-  // Jobs the applicant can be filed under: open jobs, plus the job they already belong to
-  const choices = jobs.filter((j) => j.status === "open" || j.job_id === initial.jobId);
-  const titles = [...new Set(choices.map((j) => j.title))];
+  // New applicants can only use open jobs; edits can keep their existing job.
+  const choices = jobs.filter(
+    (j) => j.status === "open" || String(j.job_id) === String(initial.jobId)
+  );
 
   const change = (key, value) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -44,6 +45,11 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
         phone: h.phone || form.phone.trim(),
       }));
     }
+  };
+
+  const changeJob = (jobId) => {
+    setForm((f) => ({ ...f, jobId: jobId || null }));
+    if (errors.job) setErrors((e) => ({ ...e, job: "" }));
   };
 
   useEffect(() => {
@@ -68,9 +74,8 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  function jobFor(title) {
-    const matches = choices.filter((j) => j.title === title.trim());
-    return matches.find((j) => j.job_id === initial.jobId) || matches.find((j) => j.job_id === currentJob?.job_id) || matches[0];
+  function jobFor(jobId) {
+    return choices.find((j) => String(j.job_id) === String(jobId));
   }
 
   async function submit(e) {
@@ -78,7 +83,7 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
     if (saving) return;
 
     const next = {};
-    const job = jobFor(form.job);
+    const job = jobFor(form.jobId);
     if (!job) next.job = "Select a job from the list.";
     if (!form.first.trim()) next.first = "First name is required.";
     if (!form.last.trim()) next.last = "Last name is required.";
@@ -153,19 +158,19 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
           </div>
         )}
         <RecruitField label="Job" required full error={errors.job}>
-          <input
-            className="rb-control"
-            list="rb-jobs"
-            value={form.job}
-            onChange={(e) => change("job", e.target.value)}
-            placeholder="Search jobs…"
+          <select
+            className="rb-control rb-job-select"
+            value={form.jobId == null ? "" : String(form.jobId)}
+            onChange={(e) => changeJob(e.target.value)}
             aria-invalid={!!errors.job}
-          />
-          <datalist id="rb-jobs">
-            {titles.map((x) => (
-              <option key={x} value={x} />
+          >
+            <option value="">Select a job...</option>
+            {choices.map((job) => (
+              <option key={job.job_id} value={job.job_id}>
+                {job.title}
+              </option>
             ))}
-          </datalist>
+          </select>
         </RecruitField>
         <RecruitField label="First name" required error={errors.first}>
           <input
@@ -261,10 +266,6 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
               </div>
             ) : (
               <div className="rb-drop-empty">
-                <button type="button" className="rb-btn rb-btn-secondary" onClick={() => fileRef.current?.click()}>
-                  <RecruitIcon name="upload" />
-                  Choose file
-                </button>
                 <div>
                   <p className="rb-drop-title">or drag and drop here</p>
                   <p className="rb-file-meta">PDF, DOC, DOCX · Up to 10 MB</p>
@@ -272,7 +273,16 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
               </div>
             )}
           </div>
-          <p className="rb-hint rb-hint-gap">The file is uploaded when you save the applicant.</p>
+          {!shownCv && (
+            <button
+              type="button"
+              className="rb-btn rb-btn-secondary rb-cv-choose-button"
+              onClick={() => fileRef.current?.click()}
+            >
+              <RecruitIcon name="upload" />
+              Choose file
+            </button>
+          )}
           {errors.cv && (
             <p role="alert" className="rb-error rb-error-gap">
               {errors.cv}
@@ -280,7 +290,7 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
           )}
         </div>
 
-        <RecruitField label="Stage" error={errors.stage}>
+        <RecruitField label="Stage" full error={errors.stage}>
           <select className="rb-control" value={form.stage} onChange={(e) => change("stage", e.target.value)}>
             {STAGES.map((s) => (
               <option key={s} value={s}>
@@ -320,13 +330,12 @@ export default function ApplicantForm({ initial, jobs, currentJob, lists, onSave
         </RecruitField>
       </div>
       <div className="rb-form-foot">
-        <span className="rb-hint">* Required fields</span>
         <div className="rb-foot-actions">
           <button type="button" className="rb-btn rb-btn-secondary" onClick={onCancel}>
             Cancel
           </button>
           <button className="rb-btn rb-btn-primary" disabled={progress < 100 || saving}>
-            {saving ? "Saving…" : "Save applicant"}
+            {saving ? "Saving…" : "Save Applicant"}
           </button>
         </div>
       </div>
