@@ -490,7 +490,7 @@
 }
 
 .rb-jobs-table tbody tr:hover .rb-job-edit,
-.rb-jobs-table tbody tr:focus-within .rb-job-edit {
+.rb-jobs-table .rb-job-edit:focus-visible {
   opacity: 1;
   pointer-events: auto;
 }
