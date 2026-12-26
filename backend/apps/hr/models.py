@@ -984,3 +984,4 @@ class Payroll(models.Model):
 
     def __str__(self):
         return f"Payroll: {self.employee} ({self.period_start} to {self.period_end})"
+

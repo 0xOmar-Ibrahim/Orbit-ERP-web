@@ -99,9 +99,14 @@ Frontend/my_first_app/   React admin panel (CRM, HR, employees, notifications, t
 Orbit.postman_collection.json
 ```
 
-## Team
+## Team Members
 
-- [@0xOmar-Ibrahim](https://github.com/0xOmar-Ibrahim) — Omar Ibrahim
-- [@AbdelrahmanMostafaSamy](https://github.com/AbdelrahmanMostafaSamy) — Abdelrahman Mostafa
-- [@AdhamMoahamed90](https://github.com/AdhamMoahamed90)
-- [@alisaad006](https://github.com/alisaad006)
+| Name | Role | GitHub |
+|---|---|---|
+| Omar Ibrahim | Team Leader · Backend Developer | [@0xOmar-Ibrahim](https://github.com/0xOmar-Ibrahim) |
+| Abdelrahman Mostafa Samy | Backend Developer | [@AbdelrahmanMostafaSamy](https://github.com/AbdelrahmanMostafaSamy) |
+| Adham Mohamed | Frontend Developer | [@AdhamMoahamed90](https://github.com/AdhamMoahamed90) |
+| Esraa Hamed | Frontend Developer | [@esrahamed77](https://github.com/esrahamed77) |
+| Ali Saad | Frontend & Database Developer | [@alisaad006](https://github.com/alisaad006) |
+| Marwan Gharib | Mobile Developer | [@marwan-gharib](https://github.com/marwan-gharib) |
+| Arwa Osama | UI/UX Designer | — |
