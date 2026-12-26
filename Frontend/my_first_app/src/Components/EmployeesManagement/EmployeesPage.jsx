@@ -68,7 +68,7 @@ function EmployeesPage() {
     const fetchEmployees = async () => {
       try {
         const response = await authFetch(
-          "http://127.0.0.1:8000/admin/employee/"
+          "http://127.0.0.1:8001/admin/employee/"
         );
 
         const data = await response.json();

@@ -10,6 +10,7 @@ const TABS = [
   { label: "History", to: "/hr/history" },
   { label: "Skills", to: "/hr/skills" },
   { label: "Attendance", to: "/hr/attendance" },
+  { label: "Leave", to: "/hr/leave" },
 ];
 
 export default function HR() {

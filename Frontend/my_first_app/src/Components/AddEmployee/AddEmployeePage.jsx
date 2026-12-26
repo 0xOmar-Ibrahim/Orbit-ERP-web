@@ -218,7 +218,7 @@ function AddEmployeePage() {
 
     try {
       const response = await authFetch(
-        "http://127.0.0.1:8000/admin/employee/",
+        "http://127.0.0.1:8001/admin/employee/",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

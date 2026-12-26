@@ -181,7 +181,7 @@ export default function Documents() {
       formData.append("file", selectedFile);
 
       const token = localStorage.getItem("access_token");
-      const response = await fetch("http://localhost:8000/api/hr/documents/", {
+      const response = await fetch("http://localhost:8001/api/hr/documents/", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -234,7 +234,7 @@ export default function Documents() {
     const docId = document.document_id || document.id;
     const token = localStorage.getItem("access_token");
 
-    const downloadUrl = `http://localhost:8000/api/hr/documents/download/?document_id=${docId}&token=${encodeURIComponent(token)}`;
+    const downloadUrl = `http://localhost:8001/api/hr/documents/download/?document_id=${docId}&token=${encodeURIComponent(token)}`;
 
     const link = window.document.createElement("a");
     link.href = downloadUrl;

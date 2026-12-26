@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://localhost:8000/api";
+const API_BASE_URL = "http://localhost:8001/api";
 
 // A shared function for sending API requests
 export async function apiRequest(endpoint, options = {}) {

@@ -27,6 +27,7 @@ import HRDocuments from "./HR/Documents/Documents";
 import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
+import HRLeave from "./HR/Leave/LeaveRequest";
 import Organization from "./HR/RecruitmentBoard/Organization";
 import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard";
 import ReportsAnalytics from "./ReportsAnalytics/ReportsAnalytics";
@@ -104,6 +105,7 @@ class App extends Component {
               <Route path="history" element={<HRHistory />} />
               <Route path="skills" element={<HRSkills />} />
               <Route path="attendance" element={<HRAttendance />} />
+              <Route path="leave" element={<HRLeave />} />
             </Route>
             <Route
               path="reports-analytics"

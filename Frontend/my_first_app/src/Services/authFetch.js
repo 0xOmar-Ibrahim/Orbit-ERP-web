@@ -1,4 +1,4 @@
-export const API = "http://localhost:8000"; 
+export const API = "http://localhost:8001"; 
 const REFRESH_URL = `${API}/api/auth/refresh/`;
 
 const stores = [sessionStorage, localStorage];

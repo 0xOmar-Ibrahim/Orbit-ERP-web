@@ -69,7 +69,7 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8000/admin/login/", {
+      const response = await fetch("http://localhost:8001/admin/login/", {
         method: "POST",
         credentials: "include",
         headers: {

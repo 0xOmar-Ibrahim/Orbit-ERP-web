@@ -22,8 +22,8 @@ import moonIcon from "../../assets/moon.svg";
 
 import "./UserHome.css";
 
-const API_URL = "http://localhost:8000/api/auth/me/";
-const LOGOUT_API_URL = "http://localhost:8000/api/auth/logout/";
+const API_URL = "http://localhost:8001/api/auth/me/";
+const LOGOUT_API_URL = "http://localhost:8001/api/auth/logout/";
 
 const UserHome = () => {
   const navigate = useNavigate();
