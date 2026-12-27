@@ -6,7 +6,7 @@ import logoLight from "../../assets/light.png";
 import { loginUser } from "../../Services/api";
 import "./UserForm.css";
 
-const GOOGLE_LOGIN_URL = "http://localhost:8000/api/auth/sso/";
+const GOOGLE_LOGIN_URL = "http://localhost:8001/api/auth/sso/";
 
 const UserForm = () => {
   const [email, setEmail] = useState("");

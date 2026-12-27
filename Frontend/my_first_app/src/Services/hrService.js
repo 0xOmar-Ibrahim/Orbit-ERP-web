@@ -12,7 +12,7 @@ export async function getEmployeeDocuments(employeeId) {
 
 export async function uploadEmployeeDocument(formData) {
   const token = localStorage.getItem("access_token");
-  const response = await fetch("http://localhost:8000/api/hr/documents/", {
+  const response = await fetch("http://localhost:8001/api/hr/documents/", {
     method: "POST",
     headers: {
       Accept: "application/json",

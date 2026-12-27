@@ -23,6 +23,15 @@ const EMPLOYMENT_STATUSES = [
   { value: "suspended", label: "Suspended" },
   { value: "terminated", label: "Terminated" },
 ];
+const TABS = [
+  { label: "Overview", to: "/hr", end: true },
+  { label: "Contracts", to: "/hr/contracts" },
+  { label: "Documents", to: "/hr/documents" },
+  { label: "History", to: "/hr/history" },
+  { label: "Skills", to: "/hr/skills" },
+  { label: "Attendance", to: "/hr/attendance" },
+  { label: "Leave", to: "/hr/leave" },
+];
 
 const EMPLOYMENT_TYPES = [
   { value: "full_time", label: "Full Time" },

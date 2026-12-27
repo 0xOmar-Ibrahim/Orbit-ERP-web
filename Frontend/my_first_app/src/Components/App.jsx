@@ -31,7 +31,6 @@ import MainTableHR from "./HR/MainTableHR";
 import HR from "./HR/HR";
 import HROrganization from "./HR/Organization/Organization";
 import Time from "./HR/Time/Time.jsx";
-import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard.jsx";
 
 import HROverview from "./HR/Overview/Overview";
 import HRContracts from "./HR/Contracts/Contracts";
@@ -39,7 +38,11 @@ import HRDocuments from "./HR/Documents/Documents";
 import HRHistory from "./HR/History/History";
 import HRSkills from "./HR/Skills/Skills";
 import HRAttendance from "./HR/Attendance/Attendance";
+import Organization from "./HR/RecruitmentBoard/Organization";
+import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard";
+import HRLeave from "./HR/Leave/LeaveRequest";
 
+// Protect pages that require login
 function ProtectedRoute() {
   const user = localStorage.getItem("orbitUser");
   const authMethod = sessionStorage.getItem("orbitAuthMethod");
@@ -109,6 +112,7 @@ class App extends Component {
               <Route path="history" element={<HRHistory />} />
               <Route path="skills" element={<HRSkills />} />
               <Route path="attendance" element={<HRAttendance />} />
+              <Route path="leave" element={<HRLeave />} />
             </Route>
 
             {/* Reports & Analytics */}

@@ -2104,6 +2104,9 @@ class DepartmentManagement(APIView):
             if field in allowed_filters and value
         }
 
+        if "active" in filters:
+            filters["active"] = filters["active"].lower() == "true"
+
         try:
             departments = Department.objects.values(
                 "department_id",
@@ -2226,7 +2229,8 @@ class JobPositionManagement(APIView):
             for field, value in request_parameters.items()
             if field in allowed_filters and value
         }
-
+        if "active" in filters:
+            filters["active"] = filters["active"].lower() == "true"
         try:
             positions = JobPosition.objects.values(
                 "position_id",

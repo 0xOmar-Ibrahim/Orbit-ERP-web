@@ -29,7 +29,7 @@ function SideBar({ collapsed, onToggle, darkMode, onToggleDark }) {
     const access = sessionStorage.getItem("access_token");
 
     try {
-      await fetch("http://localhost:8000/admin/logout/", {
+      await fetch("http://localhost:8001/admin/logout/", {
         method: "POST",
         credentials: "include", 
         headers: {

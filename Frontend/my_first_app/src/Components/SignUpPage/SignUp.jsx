@@ -5,7 +5,7 @@ import logoDark from "../../assets/dark.png";
 import logoLight from "../../assets/light.png";
 import "./SignUp.css";
 
-const API_URL = "http://127.0.0.1:8000/api/auth/signup/";
+const API_URL = "http://127.0.0.1:8001/api/auth/signup/";
 
 const SignUp = () => {
   const [firstName, setFirstName] = useState("");
