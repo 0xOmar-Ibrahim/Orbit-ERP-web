@@ -1,0 +1,746 @@
+.hr-payroll-page {
+  --pay-panel: var(--sidebar-bg, #ffffff);
+  --pay-background: var(--home-bg, #f8fafc);
+  --pay-text: var(--text-color, #172033);
+  --pay-muted: var(--muted-color, #64748b);
+  --pay-border: var(--border-color, #e2e8f0);
+  --pay-accent: var(--accent-color, #2563eb);
+  --pay-accent-hover: var(--accent-hover, #1d4ed8);
+  --pay-hover: var(--hover-bg, #eff6ff);
+
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  padding: 32px clamp(20px, 4.5vw, 52px) 64px;
+  overflow: auto;
+  color: var(--pay-text);
+  background: var(--pay-background);
+  font-family: Arial, Helvetica, sans-serif;
+  scrollbar-color: var(--pay-muted) transparent;
+  scrollbar-width: thin;
+}
+
+.hr-payroll-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.hr-payroll-eyebrow {
+  margin: 0 0 11px;
+  color: var(--pay-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hr-payroll-heading h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.hr-payroll-description {
+  margin: 8px 0 0;
+  color: var(--pay-muted);
+  font-size: 14px;
+}
+
+.hr-payroll-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--pay-accent);
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--pay-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.hr-payroll-add-btn:hover {
+  border-color: var(--pay-accent-hover);
+  background: var(--pay-accent-hover);
+  transform: translateY(-1px);
+}
+
+.hr-payroll-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border: 1px solid #efb4b4;
+  border-radius: 10px;
+  color: #b4232f;
+  background: #fff5f5;
+  font-size: 13px;
+}
+
+.hr-payroll-error button {
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hr-payroll-card {
+  margin-bottom: 24px;
+  border: 1px solid var(--pay-border);
+  border-radius: 14px;
+  background: var(--pay-panel);
+  overflow: visible;
+}
+
+.hr-payroll-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--pay-border);
+}
+
+.hr-payroll-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hr-payroll-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: 10px;
+  color: var(--pay-accent);
+  background: rgba(37, 99, 235, 0.1);
+  flex-shrink: 0;
+}
+
+.hr-payroll-icon-box svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hr-payroll-card-title-group h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hr-payroll-card-title-group p {
+  margin: 4px 0 0;
+  color: var(--pay-muted);
+  font-size: 13px;
+}
+
+.hr-payroll-period-select {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--pay-border);
+  border-radius: 8px;
+  color: var(--pay-text);
+  background: var(--pay-background);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hr-payroll-count-pill {
+  padding: 6px 12px;
+  border: 1px solid var(--pay-border);
+  border-radius: 8px;
+  color: var(--pay-muted);
+  background: var(--pay-background);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hr-payroll-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hr-payroll-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hr-payroll-table th {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--pay-border);
+  color: var(--pay-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hr-payroll-table td {
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--pay-border);
+  color: var(--pay-text);
+  vertical-align: middle;
+}
+
+.hr-payroll-table th.num,
+.hr-payroll-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-payroll-table td.strong {
+  font-weight: 700;
+}
+
+.hr-payroll-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hr-payroll-empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-emp-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hr-payroll-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.hr-payroll-avatar.blue {
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.hr-payroll-avatar.purple {
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.hr-payroll-avatar.teal {
+  color: #14b8a6;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.hr-payroll-avatar.amber {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.hr-payroll-emp-name {
+  font-weight: 600;
+  color: var(--pay-text);
+}
+
+.hr-payroll-emp-role {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hr-payroll-status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hr-payroll-status.approved,
+.hr-payroll-status.in-progress {
+  color: var(--pay-accent);
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+}
+
+.hr-payroll-status.paid,
+.hr-payroll-status.done {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.hr-payroll-status.draft {
+  color: var(--pay-muted);
+  background: rgba(100, 116, 139, 0.12);
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.hr-payroll-status.cancelled {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.hr-payroll-status.done {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.hr-payroll-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hr-payroll-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--pay-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hr-payroll-icon-action:hover {
+  color: var(--pay-text);
+  background: var(--pay-hover);
+}
+
+.hr-payroll-icon-action svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hr-payroll-menu-wrap {
+  position: relative;
+}
+
+.hr-payroll-dropdown {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  z-index: 20;
+  min-width: 165px;
+  padding: 6px;
+  border: 1px solid var(--pay-border);
+  border-radius: 10px;
+  background: var(--pay-panel);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+}
+
+.hr-payroll-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--pay-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hr-payroll-dropdown button:hover {
+  background: var(--pay-hover);
+}
+
+.hr-payroll-dropdown button.danger {
+  color: #ef4444;
+}
+
+.hr-payroll-formula-note {
+  padding: 13px 24px;
+  border-top: 1px solid var(--pay-border);
+  color: var(--pay-muted);
+  font-size: 12px;
+}
+
+.hr-payroll-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--pay-border);
+  background: rgba(100, 116, 139, 0.04);
+}
+
+.hr-payroll-total-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.hr-payroll-total-label strong {
+  font-size: 14px;
+}
+
+.hr-payroll-total-label span {
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-total-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hr-payroll-total-amount strong {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-payroll-total-amount span {
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.hr-payroll-rating svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--pay-accent);
+  stroke-width: 1.8;
+}
+
+.hr-payroll-rating span {
+  color: var(--pay-muted);
+}
+
+.hr-payroll-muted-dash {
+  color: var(--pay-muted);
+}
+
+.hr-payroll-local-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--pay-muted);
+  font-size: 12px;
+}
+
+.hr-payroll-local-note .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pay-accent);
+}
+
+.hr-payroll-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.hr-payroll-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border: 1px solid var(--pay-border);
+  border-radius: 16px;
+  background: var(--pay-panel);
+  color: var(--pay-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.hr-payroll-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--pay-border);
+}
+
+.hr-payroll-modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hr-payroll-modal-header p {
+  margin: 4px 0 0;
+  color: var(--pay-muted);
+  font-size: 13px;
+}
+
+.hr-payroll-modal-close {
+  border: 0;
+  background: transparent;
+  color: var(--pay-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hr-payroll-modal-form {
+  padding: 22px 24px;
+}
+
+.hr-payroll-form-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 8px;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  font-size: 12px;
+}
+
+.hr-payroll-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hr-payroll-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hr-payroll-field.full {
+  grid-column: 1 / -1;
+}
+
+.hr-payroll-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pay-text);
+}
+
+.hr-payroll-field .req,
+.hr-payroll-required-note .req {
+  color: var(--pay-accent);
+}
+
+.hr-payroll-field input,
+.hr-payroll-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--pay-border);
+  border-radius: 8px;
+  color: var(--pay-text);
+  background: var(--pay-background);
+  font: inherit;
+  font-size: 13px;
+}
+
+.hr-payroll-field input:disabled,
+.hr-payroll-field select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hr-payroll-field-hint {
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-search-select {
+  position: relative;
+}
+
+.hr-payroll-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hr-payroll-search-input-wrap input {
+  padding-right: 30px;
+}
+
+.hr-payroll-search-input-wrap .chevron {
+  position: absolute;
+  right: 11px;
+  color: var(--pay-muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.hr-payroll-search-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--pay-border);
+  border-radius: 10px;
+  background: var(--pay-panel);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+
+.hr-payroll-search-list button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--pay-text);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hr-payroll-search-list button:hover,
+.hr-payroll-search-list button.selected {
+  background: var(--pay-hover);
+}
+
+.hr-payroll-search-empty {
+  padding: 10px 12px;
+  color: var(--pay-muted);
+  font-size: 12px;
+}
+
+.hr-payroll-net-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(37, 99, 235, 0.45);
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.hr-payroll-net-box strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-payroll-net-box span {
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pay-border);
+}
+
+.hr-payroll-required-note {
+  font-size: 12px;
+  color: var(--pay-muted);
+}
+
+.hr-payroll-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hr-payroll-btn-secondary {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--pay-border);
+  border-radius: 10px;
+  color: var(--pay-text);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .hr-payroll-heading,
+  .hr-payroll-card-header,
+  .hr-payroll-total-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hr-payroll-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -16,8 +16,8 @@ import moonIcon from "../../assets/moon.svg";
 
 import "./UserHome.css";
 
-const API_URL = "http://localhost:8001/api/auth/me/";
-const LOGOUT_API_URL = "http://localhost:8001/api/auth/logout/";
+const API_URL = "http://localhost:8000/api/auth/me/";
+const LOGOUT_API_URL = "http://localhost:8000/api/auth/logout/";
 
 const UserHome = () => {
   const navigate = useNavigate();
@@ -43,6 +43,18 @@ const UserHome = () => {
   ];
 
   const hrSubModules = [
+    {
+      name: "Overview",
+      path: "/hr/overview",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      ),
+    },
     {
       name: "Organization",
       path: "/hr/organization",
@@ -72,6 +84,27 @@ const UserHome = () => {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="7" width="18" height="13" rx="2" />
           <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
+        </svg>
+      ),
+    },
+    {
+      name: "Payroll",
+      path: "/hr/payroll",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+          <path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z" />
+          <path d="M3 9h18" />
+        </svg>
+      ),
+    },
+    {
+      name: "Leave",
+      path: "/hr/leave",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
         </svg>
       ),
     },

@@ -41,6 +41,8 @@ import HRAttendance from "./HR/Attendance/Attendance";
 import Organization from "./HR/RecruitmentBoard/Organization";
 import RecruitmentBoard from "./HR/RecruitmentBoard/RecruitmentBoard";
 import HRLeave from "./HR/Leave/LeaveRequest";
+import Payroll from "./HR/Payroll/Payroll";
+import HrOverview from "./HR/HrOverview/HrOverview";
 
 // Protect pages that require login
 function ProtectedRoute() {
@@ -103,6 +105,15 @@ class App extends Component {
               path="hr/recruitment-board/:jobId"
               element={<RecruitmentBoard />}
             />
+
+            {/* HR Payroll */}
+            <Route path="hr/payroll" element={<Payroll />} />
+
+            {/* HR Overview */}
+            <Route path="hr/overview" element={<HrOverview />} />
+
+            {/* HR Leave */}
+            <Route path="hr/leave" element={<HRLeave />} />
 
             {/* Selected Employee Details and Tabs */}
             <Route path="hr/:employeeId" element={<HR />}>
