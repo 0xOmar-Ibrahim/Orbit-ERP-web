@@ -7,7 +7,7 @@ import "./SearchSelect.css";
  * value: selected option value ("" = none). createLabel + onCreate add an
  * "Add new …" row that hands the typed text back to the parent.
  */
-export default function SearchSelect({ value, onChange, options, placeholder, createLabel, onCreate, id }) {
+export default function SearchSelect({ value, onChange, options, placeholder, createLabel, onCreate, id, disabled = false }) {
   const selected = options.find((o) => String(o.value) === String(value));
   const [text, setText] = useState(selected?.label || "");
   const [open, setOpen] = useState(false);
@@ -43,12 +43,16 @@ export default function SearchSelect({ value, onChange, options, placeholder, cr
       <input
         id={id}
         value={text}
+        disabled={disabled}
         onChange={(e) => {
+          if (disabled) return;
           setText(e.target.value);
           setOpen(true);
           if (value !== "") onChange("");
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          if (!disabled) setOpen(true);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Escape" && open) {
             e.stopPropagation();
@@ -65,7 +69,7 @@ export default function SearchSelect({ value, onChange, options, placeholder, cr
         autoComplete="off"
       />
       <Icon name="chevron" size={16} />
-      {open && (
+      {open && !disabled && (
         <div className="hr-select-options" role="listbox">
           {filtered.map((o) => (
             <button

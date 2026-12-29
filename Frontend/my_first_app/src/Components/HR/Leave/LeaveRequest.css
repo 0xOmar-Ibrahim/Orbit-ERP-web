@@ -59,9 +59,9 @@
   --lv-st-neutral-bg: #e2e8f0;
   --lv-st-neutral-fg: #334155;
 
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 28px 0 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0 32px;
   color: var(--lv-text);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -132,31 +132,31 @@
 
 /* Header */
 .lv-header {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .lv-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-size: 14px;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--lv-accent);
 }
 
 .lv-header h1 {
   margin: 0;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--lv-text);
 }
 
 .lv-subtitle {
-  margin: 8px 0 0;
-  font-size: 14px;
+  margin: 4px 0 0;
+  font-size: 13px;
   color: var(--lv-muted);
 }
 
@@ -164,7 +164,7 @@
 .lv-top-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -172,14 +172,14 @@
 .lv-card {
   background: var(--lv-card);
   border: 1px solid var(--lv-card-border);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 12px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
 }
 
 .lv-requests-card {
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .lv-card-head {
@@ -187,19 +187,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px 12px;
 }
 
 .lv-card-title-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
 .lv-icon-badge {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border-radius: 8px;
   border: 1px solid var(--lv-icon-border);
@@ -212,15 +212,15 @@
 
 .lv-card-head h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1.25;
   color: var(--lv-text);
 }
 
 .lv-card-head p {
-  margin: 3px 0 0;
-  font-size: 13.5px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   color: var(--lv-muted);
 }
 
@@ -237,7 +237,7 @@
 
 /* Form */
 .lv-form {
-  margin-top: 20px;
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -246,8 +246,8 @@
 .lv-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 16px;
-  row-gap: 14px;
+  column-gap: 14px;
+  row-gap: 12px;
 }
 
 .lv-col-span-2 {
@@ -257,12 +257,12 @@
 .lv-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .lv-label {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--lv-text);
 }
@@ -276,20 +276,20 @@
 .lv-select,
 .lv-textarea {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
+  min-height: 36px;
+  padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--lv-input-border);
   background: var(--lv-input-bg);
   color: var(--lv-input-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .lv-textarea {
-  min-height: 68px;
+  min-height: 58px;
   resize: vertical;
   line-height: 1.45;
 }
@@ -335,16 +335,21 @@
 
 .lv-page .hr-search-select input {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 36px 9px 12px;
+  min-height: 36px;
+  padding: 7px 34px 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--lv-input-border);
   background: var(--lv-input-bg);
   color: var(--lv-input-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lv-page .hr-search-select input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .lv-page .hr-search-select input::placeholder {
@@ -481,15 +486,15 @@
 
 /* Buttons */
 .lv-btn {
-  min-height: 44px;
+  min-height: 36px;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -638,9 +643,38 @@
   margin-top: 1px;
 }
 
+.lv-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Search & Filter Toolbar */
+.lv-toolbar {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lv-search-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.lv-filter-select {
+  flex: 0 1 170px;
+  min-width: 140px;
+}
+
+.lv-clear-btn {
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+
 /* My Requests Table */
 .lv-table-wrap {
-  margin-top: 18px;
+  margin-top: 12px;
   overflow-x: visible;
 }
 
@@ -650,8 +684,8 @@
 }
 
 .lv-table thead th {
-  padding: 10px 12px;
-  font-size: 12.5px;
+  padding: 8px 12px;
+  font-size: 12px;
   font-weight: 500;
   text-align: left;
   color: var(--lv-muted);
@@ -673,8 +707,8 @@
 }
 
 .lv-table tbody td {
-  padding: 14px 12px;
-  font-size: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
   color: var(--lv-text-secondary);
   border-bottom: 1px solid var(--lv-divider);
   vertical-align: middle;
@@ -691,22 +725,58 @@
 
 .lv-cell-actions {
   position: relative;
-  width: 68px;
+  width: 56px;
 }
 
 .lv-more-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   border: 0;
   background: transparent;
   color: var(--lv-text-secondary);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Pagination */
+.lv-pagination {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lv-divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lv-page-info {
+  font-size: 12.5px;
+  color: var(--lv-muted);
+}
+
+.lv-page-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lv-page-num {
+  font-size: 12.5px;
+  color: var(--lv-text-secondary);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.lv-page-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
 }
 
 .lv-more-btn:hover {
