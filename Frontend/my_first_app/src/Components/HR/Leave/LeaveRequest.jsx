@@ -85,6 +85,8 @@ function formatDateRange(from, to) {
   return `${fmt(from, { day: "numeric", month: "short" })} – ${fmt(to, { day: "numeric", month: "short" })}`;
 }
 
+const PAGE_SIZE = 10;
+
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export default function LeaveRequest() {
@@ -119,12 +121,18 @@ export default function LeaveRequest() {
   const [statusMsg, setStatusMsg] = useState({ text: "Changes are saved directly to your HR records.", tone: "" });
   const [saving, setSaving] = useState(false);
 
-  // Table popover & details modal
+  // Table popover, edit mode & details modal
+  const [editingReq, setEditingReq] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [actionBusyId, setActionBusyId] = useState(null);
   const [selectedReq, setSelectedReq] = useState(null);
   const [reviewComment, setReviewComment] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const dialogRef = useRef(null);
+  const formCardRef = useRef(null);
 
   // Sync employeeId once user arrives from outlet context
   useEffect(() => {
@@ -249,6 +257,7 @@ export default function LeaveRequest() {
           dateFrom,
           dateTo,
           requestedAmount: isHourBased ? hoursAmount : undefined,
+          leaveId: editingReq?.leave_id,
         });
         if (!cancelled) setPreview(data);
       } catch {
@@ -262,7 +271,7 @@ export default function LeaveRequest() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [employeeId, leaveTypeId, dateFrom, dateTo, isHourBased, hoursAmount]);
+  }, [employeeId, leaveTypeId, dateFrom, dateTo, isHourBased, hoursAmount, editingReq?.leave_id]);
 
   // Close row popover on outside click
   useEffect(() => {
@@ -294,7 +303,49 @@ export default function LeaveRequest() {
   const shortfall = overBalance && remainingPreviewNum !== null ? Math.max(0, requestedPreviewNum - remainingPreviewNum) : 0;
   const hasOverlap = Boolean(preview?.overlaps);
 
-  /* ---- Submit / Save draft ---- */
+  /* ---- Reset / Edit helpers ---- */
+  const resetFormFields = () => {
+    setDateFrom("");
+    setDateTo("");
+    setHoursAmount("");
+    setApproverId("");
+    setComment("");
+    setFormStatus("draft");
+    setPreview(null);
+    setFieldErrors({});
+  };
+
+  const startEdit = (req) => {
+    setEditingReq(req);
+    setOpenMenuId(null);
+    setSelectedReq(null);
+    setEmployeeId(String(req.employee_id));
+    setLeaveTypeId(String(req.leave_type_id));
+    setDateFrom(req.date_from || "");
+    setDateTo(req.date_to || "");
+    setHoursAmount(
+      norm(req.leave_type__unit) === "hours" && req.requested_amount !== null && req.requested_amount !== undefined
+        ? String(req.requested_amount)
+        : ""
+    );
+    setFormStatus(norm(req.status) || "draft");
+    setApproverId(req.approver_id ? String(req.approver_id) : "");
+    setComment(req.employee_comment || "");
+    setFieldErrors({});
+    setStatusMsg({
+      text: `Editing leave request #${req.leave_id}. Update fields and save your changes.`,
+      tone: "",
+    });
+    formCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const cancelEdit = () => {
+    setEditingReq(null);
+    resetFormFields();
+    setStatusMsg({ text: "Edit cancelled.", tone: "" });
+  };
+
+  /* ---- Submit / Save draft / Save edits ---- */
   const submitForm = async (targetStatus) => {
     const errors = {};
     if (!employeeId) errors.employee_id = "Select an employee.";
@@ -319,6 +370,47 @@ export default function LeaveRequest() {
       return;
     }
 
+    if (editingReq) {
+      if (norm(editingReq.status) === "submitted" && overBalance) {
+        setStatusMsg({ text: "Cannot save: this request exceeds your remaining balance.", tone: "is-error" });
+        return;
+      }
+
+      const patchPayload = {
+        leave_id: editingReq.leave_id,
+        leave_type_id: Number(leaveTypeId),
+        date_from: dateFrom,
+        date_to: dateTo,
+        approver_id: approverId ? Number(approverId) : null,
+        employee_comment: comment.trim(),
+      };
+      if (isHourBased) patchPayload.requested_amount = Number(hoursAmount);
+
+      setSaving(true);
+      try {
+        await updateLeaveRequest(patchPayload);
+        setEditingReq(null);
+        resetFormFields();
+        setStatusMsg({ text: "Leave request updated successfully.", tone: "is-success" });
+
+        await Promise.all([
+          loadBalances(employeeId, todayISO()),
+          loadRequests(employeeId),
+        ]);
+      } catch (err) {
+        if (err.fields && Object.keys(err.fields).length) {
+          setFieldErrors(err.fields);
+          const firstFieldMsg = Object.values(err.fields)[0];
+          setStatusMsg({ text: firstFieldMsg || err.message || "Failed to update leave request.", tone: "is-error" });
+        } else {
+          setStatusMsg({ text: err.message || "Failed to update leave request.", tone: "is-error" });
+        }
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
     if (targetStatus === "submitted" && overBalance) {
       setStatusMsg({ text: "Cannot submit: this request exceeds your remaining balance.", tone: "is-error" });
       return;
@@ -339,14 +431,7 @@ export default function LeaveRequest() {
     try {
       const res = await createLeaveRequest(payload);
       const finalStatus = norm(res.status || targetStatus);
-      setDateFrom("");
-      setDateTo("");
-      setHoursAmount("");
-      setApproverId("");
-      setComment("");
-      setFormStatus("draft");
-      setPreview(null);
-      setFieldErrors({});
+      resetFormFields();
 
       const msg =
         finalStatus === "draft"
@@ -423,6 +508,14 @@ export default function LeaveRequest() {
     return isSuperuser || (myEmployeeId && Number(myEmployeeId) === Number(req.approver_id));
   };
 
+  const canEdit = (req) => {
+    if (!req) return false;
+    const st = norm(req.status);
+    if (!["draft", "submitted"].includes(st)) return false;
+    const isReqOwner = myEmployeeId && Number(myEmployeeId) === Number(req.employee_id);
+    return isSuperuser || isReqOwner;
+  };
+
   const canCancel = (req) => {
     if (!req) return false;
     const st = norm(req.status);
@@ -435,6 +528,61 @@ export default function LeaveRequest() {
   const openDetails = (req) => {
     setReviewComment(req.reviewer_comment || "");
     setSelectedReq(req);
+  };
+
+  /* ---- Filtering & Pagination (10 records per page) ---- */
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) || statusFilter !== "all" || typeFilter !== "all";
+
+  const filteredRequests = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return requests.filter((req) => {
+      const st = norm(req.status || "draft");
+      if (statusFilter !== "all" && st !== statusFilter) return false;
+      if (typeFilter !== "all" && String(req.leave_type_id) !== typeFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        req.leave_type__name,
+        req.leave_type__code,
+        req.employee__first_name,
+        req.employee__last_name,
+        req.employee__employee_code,
+        req.employee_comment,
+        req.reviewer_comment,
+        STATUS_LABELS[st] || st,
+        req.date_from,
+        req.date_to,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [requests, searchQuery, statusFilter, typeFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRequests.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, typeFilter, employeeId]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
+  const paginatedRequests = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredRequests.slice(start, start + PAGE_SIZE);
+  }, [filteredRequests, currentPage]);
+
+  const rangeStart = filteredRequests.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, filteredRequests.length);
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("all");
+    setTypeFilter("all");
+    setCurrentPage(1);
   };
 
   return (
@@ -452,17 +600,28 @@ export default function LeaveRequest() {
       {/* Top 2-Column Grid */}
       <div className="lv-top-grid">
         {/* Left Card: Request details */}
-        <section className="lv-card" aria-labelledby="lv-form-title">
+        <section ref={formCardRef} className="lv-card" aria-labelledby="lv-form-title">
           <div className="lv-card-head">
             <div className="lv-card-title-row">
               <div className="lv-icon-badge">
                 <CalendarIcon />
               </div>
               <div>
-                <h2 id="lv-form-title">Request details</h2>
-                <p>Enter the details of your time off.</p>
+                <h2 id="lv-form-title">
+                  {editingReq ? `Edit request #${editingReq.leave_id}` : "Request details"}
+                </h2>
+                <p>
+                  {editingReq
+                    ? "Update the details of this leave request and save your changes."
+                    : "Enter the details of your time off."}
+                </p>
               </div>
             </div>
+            {editingReq && (
+              <span className={`lv-pill lv-pill-${norm(editingReq.status || "draft")}`}>
+                {STATUS_LABELS[norm(editingReq.status)] || editingReq.status}
+              </span>
+            )}
           </div>
 
           <form
@@ -483,12 +642,14 @@ export default function LeaveRequest() {
                   id="lv-employee"
                   value={employeeId}
                   onChange={(val) => {
+                    if (editingReq) return;
                     setEmployeeId(val);
                     setFieldErrors((f) => ({ ...f, employee_id: undefined }));
                     clearErrorBanner();
                   }}
                   options={employeeOptions}
                   placeholder="Search for an employee"
+                  disabled={Boolean(editingReq)}
                 />
                 {fieldErrors.employee_id && <p className="lv-field-error">{fieldErrors.employee_id}</p>}
               </div>
@@ -642,6 +803,7 @@ export default function LeaveRequest() {
                   id="lv-status"
                   className="lv-select"
                   value={formStatus}
+                  disabled={Boolean(editingReq)}
                   aria-invalid={Boolean(fieldErrors.status)}
                   onChange={(e) => {
                     setFormStatus(e.target.value);
@@ -695,22 +857,44 @@ export default function LeaveRequest() {
                 {statusMsg.text}
               </p>
 
-              <button
-                type="button"
-                className="lv-btn lv-btn-secondary"
-                disabled={saving}
-                onClick={() => submitForm("draft")}
-              >
-                {saving ? "Saving…" : "Save draft"}
-              </button>
+              {editingReq ? (
+                <>
+                  <button
+                    type="button"
+                    className="lv-btn lv-btn-secondary"
+                    disabled={saving}
+                    onClick={cancelEdit}
+                  >
+                    Cancel edit
+                  </button>
+                  <button
+                    type="submit"
+                    className="lv-btn lv-btn-primary"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving…" : "Save changes"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="lv-btn lv-btn-secondary"
+                    disabled={saving}
+                    onClick={() => submitForm("draft")}
+                  >
+                    {saving ? "Saving…" : "Save draft"}
+                  </button>
 
-              <button
-                type="submit"
-                className="lv-btn lv-btn-primary"
-                disabled={saving}
-              >
-                {saving ? "Submitting…" : "Submit"}
-              </button>
+                  <button
+                    type="submit"
+                    className="lv-btn lv-btn-primary"
+                    disabled={saving}
+                  >
+                    {saving ? "Submitting…" : "Submit"}
+                  </button>
+                </>
+              )}
             </div>
           </form>
         </section>
@@ -810,13 +994,67 @@ export default function LeaveRequest() {
             </div>
           </div>
           <span className="lv-count-pill">
-            {requests.length} {requests.length === 1 ? "request" : "requests"}
+            {hasActiveFilters
+              ? `${filteredRequests.length} of ${requests.length} requests`
+              : `${requests.length} ${requests.length === 1 ? "request" : "requests"}`}
           </span>
+        </div>
+
+        {/* Search & Filter Toolbar */}
+        <div className="lv-toolbar">
+          <input
+            type="search"
+            className="lv-input lv-search-input"
+            placeholder="Search by leave type, employee, or comment…"
+            aria-label="Search leave requests"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+
+          <select
+            className="lv-select lv-filter-select"
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="approved">Approved</option>
+            <option value="refused">Refused</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          <select
+            className="lv-select lv-filter-select"
+            aria-label="Filter by leave type"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+          >
+            <option value="all">All leave types</option>
+            {leaveTypes.map((lt) => (
+              <option key={lt.leave_type_id} value={String(lt.leave_type_id)}>
+                {lt.name}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="lv-btn lv-btn-secondary lv-clear-btn"
+              onClick={clearFilters}
+            >
+              Clear
+            </button>
+          )}
         </div>
 
         <div className="lv-table-wrap">
           {requests.length === 0 ? (
             <div className="lv-table-state">No leave requests yet.</div>
+          ) : filteredRequests.length === 0 ? (
+            <div className="lv-table-state">No leave requests match your search or filters.</div>
           ) : (
             <table className="lv-table">
               <thead>
@@ -829,10 +1067,10 @@ export default function LeaveRequest() {
                 </tr>
               </thead>
               <tbody>
-                {requests.map((req) => {
+                {paginatedRequests.map((req) => {
                   const st = norm(req.status || "draft");
                   const stClass = `lv-pill lv-pill-${st}`;
-                  const showMenu = canCancel(req) || canReview(req) || st === "draft";
+                  const showMenu = canEdit(req) || canCancel(req) || canReview(req) || st === "draft";
                   const amountText =
                     norm(req.leave_type__unit) === "hours"
                       ? `${fmtNum(req.requested_amount)}h`
@@ -867,6 +1105,15 @@ export default function LeaveRequest() {
 
                             {openMenuId === req.leave_id && (
                               <div className="lv-popover" role="menu">
+                                {canEdit(req) && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => startEdit(req)}
+                                  >
+                                    Edit request
+                                  </button>
+                                )}
                                 {st === "draft" && (
                                   <button
                                     type="button"
@@ -927,6 +1174,36 @@ export default function LeaveRequest() {
             </table>
           )}
         </div>
+
+        {/* Pagination (10 records per page) */}
+        {filteredRequests.length > 0 && (
+          <div className="lv-pagination" aria-label="Pagination">
+            <span className="lv-page-info">
+              Showing {rangeStart}–{rangeEnd} of {filteredRequests.length}
+            </span>
+            <div className="lv-page-controls">
+              <button
+                type="button"
+                className="lv-btn lv-btn-secondary lv-page-btn"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              <span className="lv-page-num">
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className="lv-btn lv-btn-secondary lv-page-btn"
+                disabled={currentPage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Request Details Modal (<dialog>) */}
@@ -994,6 +1271,16 @@ export default function LeaveRequest() {
             )}
 
             <div className="lv-dialog-actions">
+              {canEdit(selectedReq) && (
+                <button
+                  type="button"
+                  className="lv-btn lv-btn-secondary"
+                  disabled={actionBusyId === selectedReq.leave_id}
+                  onClick={() => startEdit(selectedReq)}
+                >
+                  Edit request
+                </button>
+              )}
               {canReview(selectedReq) && (
                 <>
                   <button

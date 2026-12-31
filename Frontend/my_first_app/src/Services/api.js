@@ -1,5 +1,6 @@
 
 const API_BASE_URL = "http://localhost:8000/api";
+<<<<<<< HEAD
 
 function formatApiError(data, status) {
   const formatValue = (value) => {
@@ -29,6 +30,8 @@ function formatApiError(data, status) {
 
   return `Request failed. Please try again. (HTTP ${status})`;
 }
+=======
+>>>>>>> 33c593e9096ad7512b103d8ef8c4418a414ee463
 
 // A shared function for sending API requests
 export async function apiRequest(endpoint, options = {}) {
