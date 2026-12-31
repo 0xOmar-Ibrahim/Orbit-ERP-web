@@ -4,6 +4,7 @@ import { hrFetchAll, hrRequest } from "../shared/hrRequest";
 import "./Payroll.css";
 
 const AVATAR_COLORS = ["blue", "purple", "teal", "amber"];
+const PAGE_SIZE = 10;
 
 const PAYROLL_STATUS_LABELS = {
   draft: "Draft",
@@ -167,6 +168,12 @@ const Payroll = () => {
   const [saving, setSaving] = useState(false);
 
   const [selectedPeriod, setSelectedPeriod] = useState("all");
+  const [payrollSearch, setPayrollSearch] = useState("");
+  const [payrollStatusFilter, setPayrollStatusFilter] = useState("all");
+  const [appraisalSearch, setAppraisalSearch] = useState("");
+  const [appraisalStatusFilter, setAppraisalStatusFilter] = useState("all");
+  const [payrollPage, setPayrollPage] = useState(1);
+  const [appraisalPage, setAppraisalPage] = useState(1);
   const [openMenuId, setOpenMenuId] = useState(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -220,6 +227,14 @@ const Payroll = () => {
     }
   }, [openMenuId, employeeDropdownOpen]);
 
+  useEffect(() => {
+    setPayrollPage(1);
+  }, [selectedPeriod, payrollSearch, payrollStatusFilter]);
+
+  useEffect(() => {
+    setAppraisalPage(1);
+  }, [appraisalSearch, appraisalStatusFilter]);
+
   const employeeMap = useMemo(() => {
     const map = new Map();
     employees.forEach((emp, index) => {
@@ -252,11 +267,103 @@ const Payroll = () => {
   }, [payrolls]);
 
   const visiblePayrolls = useMemo(() => {
-    if (selectedPeriod === "all") return payrolls;
-    return payrolls.filter(
-      (item) => formatMonthKey(item.period_start) === selectedPeriod
-    );
-  }, [payrolls, selectedPeriod]);
+    const q = payrollSearch.trim().toLowerCase();
+    return payrolls.filter((item) => {
+      if (
+        selectedPeriod !== "all" &&
+        formatMonthKey(item.period_start) !== selectedPeriod
+      ) {
+        return false;
+      }
+
+      const rawStatus = String(item.status || "draft").toLowerCase();
+      if (payrollStatusFilter !== "all" && rawStatus !== payrollStatusFilter) {
+        return false;
+      }
+
+      if (!q) return true;
+
+      const emp = employeeMap.get(String(item.employee_id));
+      const empName = getEmployeeName(emp || { employee_id: item.employee_id });
+      const empRole = getEmployeeRole(emp);
+      const statusLabel = PAYROLL_STATUS_LABELS[rawStatus] || rawStatus;
+
+      return (
+        empName.toLowerCase().includes(q) ||
+        empRole.toLowerCase().includes(q) ||
+        statusLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [
+    payrolls,
+    selectedPeriod,
+    payrollStatusFilter,
+    payrollSearch,
+    employeeMap,
+  ]);
+
+  const visibleAppraisals = useMemo(() => {
+    const q = appraisalSearch.trim().toLowerCase();
+    return appraisals.filter((review) => {
+      const rawStatus = String(review.status || "draft").toLowerCase();
+      if (
+        appraisalStatusFilter !== "all" &&
+        rawStatus !== appraisalStatusFilter
+      ) {
+        return false;
+      }
+
+      if (!q) return true;
+
+      const emp = employeeMap.get(String(review.employee_id));
+      const rev = employeeMap.get(String(review.reviewer_id));
+      const empName = getEmployeeName(
+        emp || { employee_id: review.employee_id }
+      );
+      const revName = getEmployeeName(
+        rev || { employee_id: review.reviewer_id }
+      );
+      const periodText = formatAppraisalPeriod(
+        review.period_start,
+        review.period_end
+      );
+      const statusLabel = APPRAISAL_STATUS_LABELS[rawStatus] || rawStatus;
+
+      return (
+        empName.toLowerCase().includes(q) ||
+        revName.toLowerCase().includes(q) ||
+        periodText.toLowerCase().includes(q) ||
+        statusLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [appraisals, appraisalStatusFilter, appraisalSearch, employeeMap]);
+
+  const totalPayrollPages = Math.max(
+    1,
+    Math.ceil(visiblePayrolls.length / PAGE_SIZE)
+  );
+  const currentPayrollPage = Math.min(payrollPage, totalPayrollPages);
+  const payrollStartIndex = (currentPayrollPage - 1) * PAGE_SIZE;
+  const paginatedPayrolls = useMemo(
+    () =>
+      visiblePayrolls.slice(payrollStartIndex, payrollStartIndex + PAGE_SIZE),
+    [visiblePayrolls, payrollStartIndex]
+  );
+
+  const totalAppraisalPages = Math.max(
+    1,
+    Math.ceil(visibleAppraisals.length / PAGE_SIZE)
+  );
+  const currentAppraisalPage = Math.min(appraisalPage, totalAppraisalPages);
+  const appraisalStartIndex = (currentAppraisalPage - 1) * PAGE_SIZE;
+  const paginatedAppraisals = useMemo(
+    () =>
+      visibleAppraisals.slice(
+        appraisalStartIndex,
+        appraisalStartIndex + PAGE_SIZE
+      ),
+    [visibleAppraisals, appraisalStartIndex]
+  );
 
   const totalNetPay = useMemo(
     () =>
@@ -565,6 +672,43 @@ const Payroll = () => {
           </div>
         </div>
 
+        <div className="hr-payroll-toolbar">
+          <input
+            type="text"
+            className="hr-payroll-search-input"
+            placeholder="Search by employee, role, or status..."
+            value={payrollSearch}
+            onChange={(e) => setPayrollSearch(e.target.value)}
+            aria-label="Search payroll records"
+          />
+
+          <select
+            className="hr-payroll-filter-select"
+            value={payrollStatusFilter}
+            onChange={(e) => setPayrollStatusFilter(e.target.value)}
+            aria-label="Filter payroll by status"
+          >
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="paid">Paid</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          {(payrollSearch || payrollStatusFilter !== "all") && (
+            <button
+              type="button"
+              className="hr-payroll-clear-btn"
+              onClick={() => {
+                setPayrollSearch("");
+                setPayrollStatusFilter("all");
+              }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
         <div className="hr-payroll-table-wrap">
           <table className="hr-payroll-table">
             <thead>
@@ -585,7 +729,7 @@ const Payroll = () => {
                     Loading payroll records...
                   </td>
                 </tr>
-              ) : visiblePayrolls.length === 0 ? (
+              ) : paginatedPayrolls.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="hr-payroll-empty">
                     No payroll records found. Click &quot;+ Add payroll&quot;
@@ -593,7 +737,7 @@ const Payroll = () => {
                   </td>
                 </tr>
               ) : (
-                visiblePayrolls.map((item) => {
+                paginatedPayrolls.map((item) => {
                   const emp = employeeMap.get(String(item.employee_id));
                   const empName = getEmployeeName(
                     emp || { employee_id: item.employee_id }
@@ -706,6 +850,46 @@ const Payroll = () => {
           </table>
         </div>
 
+        {!loading && visiblePayrolls.length > 0 && (
+          <div className="hr-payroll-pagination">
+            <span className="hr-payroll-page-info">
+              Showing {payrollStartIndex + 1}&ndash;
+              {Math.min(payrollStartIndex + PAGE_SIZE, visiblePayrolls.length)}{" "}
+              of {visiblePayrolls.length}
+            </span>
+
+            <div className="hr-payroll-page-controls">
+              <button
+                type="button"
+                className="hr-payroll-page-btn"
+                disabled={currentPayrollPage <= 1}
+                onClick={() =>
+                  setPayrollPage((prev) => Math.max(1, prev - 1))
+                }
+              >
+                Previous
+              </button>
+
+              <span className="hr-payroll-page-num">
+                Page {currentPayrollPage} of {totalPayrollPages}
+              </span>
+
+              <button
+                type="button"
+                className="hr-payroll-page-btn"
+                disabled={currentPayrollPage >= totalPayrollPages}
+                onClick={() =>
+                  setPayrollPage((prev) =>
+                    Math.min(totalPayrollPages, prev + 1)
+                  )
+                }
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="hr-payroll-formula-note">
           Net pay = base + allowances &minus; deductions. Amounts in{" "}
           {primaryCurrency}.
@@ -738,9 +922,46 @@ const Payroll = () => {
           </div>
 
           <span className="hr-payroll-count-pill">
-            {appraisals.length}{" "}
-            {appraisals.length === 1 ? "review" : "reviews"}
+            {visibleAppraisals.length}{" "}
+            {visibleAppraisals.length === 1 ? "review" : "reviews"}
           </span>
+        </div>
+
+        <div className="hr-payroll-toolbar">
+          <input
+            type="text"
+            className="hr-payroll-search-input"
+            placeholder="Search by employee, reviewer, period, or status..."
+            value={appraisalSearch}
+            onChange={(e) => setAppraisalSearch(e.target.value)}
+            aria-label="Search appraisals"
+          />
+
+          <select
+            className="hr-payroll-filter-select"
+            value={appraisalStatusFilter}
+            onChange={(e) => setAppraisalStatusFilter(e.target.value)}
+            aria-label="Filter appraisals by status"
+          >
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          {(appraisalSearch || appraisalStatusFilter !== "all") && (
+            <button
+              type="button"
+              className="hr-payroll-clear-btn"
+              onClick={() => {
+                setAppraisalSearch("");
+                setAppraisalStatusFilter("all");
+              }}
+            >
+              Clear
+            </button>
+          )}
         </div>
 
         <div className="hr-payroll-table-wrap">
@@ -761,14 +982,14 @@ const Payroll = () => {
                     Loading appraisals...
                   </td>
                 </tr>
-              ) : appraisals.length === 0 ? (
+              ) : paginatedAppraisals.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="hr-payroll-empty">
                     No appraisals found.
                   </td>
                 </tr>
               ) : (
-                appraisals.map((review) => {
+                paginatedAppraisals.map((review) => {
                   const emp = employeeMap.get(String(review.employee_id));
                   const rev = employeeMap.get(String(review.reviewer_id));
                   const empName = getEmployeeName(
@@ -830,6 +1051,46 @@ const Payroll = () => {
             </tbody>
           </table>
         </div>
+
+        {!loading && visibleAppraisals.length > 0 && (
+          <div className="hr-payroll-pagination">
+            <span className="hr-payroll-page-info">
+              Showing {appraisalStartIndex + 1}&ndash;
+              {Math.min(appraisalStartIndex + PAGE_SIZE, visibleAppraisals.length)}{" "}
+              of {visibleAppraisals.length}
+            </span>
+
+            <div className="hr-payroll-page-controls">
+              <button
+                type="button"
+                className="hr-payroll-page-btn"
+                disabled={currentAppraisalPage <= 1}
+                onClick={() =>
+                  setAppraisalPage((prev) => Math.max(1, prev - 1))
+                }
+              >
+                Previous
+              </button>
+
+              <span className="hr-payroll-page-num">
+                Page {currentAppraisalPage} of {totalAppraisalPages}
+              </span>
+
+              <button
+                type="button"
+                className="hr-payroll-page-btn"
+                disabled={currentAppraisalPage >= totalAppraisalPages}
+                onClick={() =>
+                  setAppraisalPage((prev) =>
+                    Math.min(totalAppraisalPages, prev + 1)
+                  )
+                }
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {modalOpen && (
@@ -1133,9 +1394,7 @@ const Payroll = () => {
                     className="hr-payroll-add-btn"
                     disabled={saving}
                   >
-                    <span>
-                      {saving ? "Saving..." : "Save payroll"}
-                    </span>
+                    <span>{saving ? "Saving..." : "Save payroll"}</span>
                     <span aria-hidden="true">&#10003;</span>
                   </button>
                 </div>
